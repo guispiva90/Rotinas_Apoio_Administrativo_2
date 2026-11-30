@@ -1,0 +1,2543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chão de Fábrica 360° — Aprendizagem Industrial Interativa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+
+    /* Animações Industriais SVG/CSS */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes conveyorMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(24px); }
+    }
+    @keyframes boxFlow {
+      0% { transform: translateX(-40px); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateX(260px); opacity: 0; }
+    }
+    @keyframes pulseWarning {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.06); opacity: 0.85; }
+    }
+
+    .gear-cw {
+      transform-origin: center;
+      animation: spinSlow 8s linear infinite;
+    }
+    .gear-ccw {
+      transform-origin: center;
+      animation: spinReverse 6s linear infinite;
+    }
+    .conveyor-belt {
+      animation: conveyorMove 1s linear infinite;
+    }
+    .box-flow-1 {
+      animation: boxFlow 4.5s linear infinite;
+    }
+    .box-flow-2 {
+      animation: boxFlow 4.5s linear infinite 1.5s;
+    }
+    .box-flow-3 {
+      animation: boxFlow 4.5s linear infinite 3s;
+    }
+    .bottleneck-pulse {
+      animation: pulseWarning 1.6s ease-in-out infinite;
+    }
+
+    /* Modo Projeção (para Datashow / TV na sala de aula) */
+    body.projection-mode {
+      font-size: 1.125rem;
+    }
+    body.projection-mode .text-xs {
+      font-size: 0.875rem;
+    }
+    body.projection-mode .text-sm {
+      font-size: 1rem;
+    }
+
+    /* Estilização personalizada de barras de rolagem e sliders */
+    input[type="range"] {
+      accent-color: #0284C7;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra Superior Fixa -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo / Identidade -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-orange-500 flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-6 h-6 text-white gear-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight">Chão de Fábrica 360°</h1>
+            <span class="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">Aprendizagem Industrial</span>
+          </div>
+          <p class="text-xs text-slate-400">Processos, Redução de Desperdícios, PPCP e Manutenção</p>
+        </div>
+      </div>
+
+      <!-- Progresso & Controles -->
+      <div class="flex items-center gap-3 ml-auto">
+        <div class="hidden md:flex flex-col items-end">
+          <div class="flex items-center gap-2 text-xs text-slate-300">
+            <span>Progresso na Jornada:</span>
+            <span id="global-progress-text" class="font-bold text-emerald-400">0%</span>
+          </div>
+          <div class="w-36 h-2 bg-slate-800 rounded-full overflow-hidden mt-1">
+            <div id="global-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <button onclick="toggleProjectionMode()" id="btn-projection" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition" title="Ampliar textos para projetar em sala de aula">
+          <span>📽️</span>
+          <span class="hidden sm:inline">Modo Projeção</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegação Principal por Abas -->
+    <nav class="bg-slate-950/70 border-t border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto no-scrollbar gap-1 py-1.5" id="main-tabs">
+        <button onclick="switchMainTab('diagnostico')" data-tab="diagnostico" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition bg-sky-600 text-white shadow">
+          <span>🎯</span> Radar Inicial
+        </button>
+        <button onclick="switchMainTab('aula02')" data-tab="aula02" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition text-slate-300 hover:bg-slate-800">
+          <span>♻️</span> Aula 02: Desperdícios e Custos
+        </button>
+        <button onclick="switchMainTab('aula03')" data-tab="aula03" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition text-slate-300 hover:bg-slate-800">
+          <span>🏭</span> Aula 03: Processos Industriais
+        </button>
+        <button onclick="switchMainTab('aula04')" data-tab="aula04" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition text-slate-300 hover:bg-slate-800">
+          <span>📊</span> Aula 04: PPCP na Prática
+        </button>
+        <button onclick="switchMainTab('aula05')" data-tab="aula05" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition text-slate-300 hover:bg-slate-800">
+          <span>🔧</span> Aula 05: Produção e Manutenção
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Área Principal Dinâmica -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6" id="app-content">
+    <!-- O conteúdo é renderizado via JavaScript para máxima interatividade -->
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="bg-slate-900 text-slate-400 text-xs py-4 px-4 mt-10 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>Material Interativo Revisado • Curso de Aprendizagem Industrial (Aulas 02, 03, 04 e 05)</p>
+      <p class="text-slate-500">Todos os cálculos, fluxos de gargalo e conceitos Lean/PPCP/Manutenção validados.</p>
+    </div>
+  </footer>
+
+  <!-- Toast / Mensagem Rápida (Substitui alert) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 text-sm flex items-center gap-3 transition-all">
+    <span id="toast-icon" class="text-lg">💡</span>
+    <span id="toast-msg">Mensagem</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ESTADO GLOBAL DA APLICAÇÃO
+    // =========================================================================
+    const state = {
+      activeTab: 'diagnostico',
+      subTabs: {
+        aula02: 'conceitos',
+        aula03: 'conceitos',
+        aula04: 'conceitos',
+        aula05: 'conceitos'
+      },
+      // Diagnóstico Inicial
+      diagnosticoAnswers: {},
+      diagnosticoFinished: false,
+      // Quizzes por aula: { [quizKey]: { [qIndex]: selectedOptionIndex } }
+      quizAnswers: {
+        aula02: {},
+        aula03: {},
+        aula04: {},
+        aula05: {}
+      },
+      // Interações específicas
+      selectedWaste: 0,
+      selectedIshikawa: 'Método',
+      selectedKpi: 'MTBF_MTTR',
+      selectedDoc: 'OP',
+      kanbanCards: [
+        { id: 'K-101', title: 'Cortar 40 chapas MDF', setor: 'Corte', col: 'todo', badge: 'OP #402' },
+        { id: 'K-102', title: 'Dobrar 80 suportes aço', setor: 'Estamparia', col: 'doing', badge: 'OP #401' },
+        { id: 'K-103', title: 'Pintura eletrostática lote B', setor: 'Pintura', col: 'doing', badge: 'OP #399' },
+        { id: 'K-104', title: 'Embalar 50 kits parafusos', setor: 'Expedição', col: 'done', badge: 'OP #398' }
+      ],
+      selectedMaintenanceType: 'preditiva'
+    };
+
+    // =========================================================================
+    // DADOS PEDAGÓGICOS COMPLETOS E CORRIGIDOS
+    // =========================================================================
+
+    // 1. DIAGNÓSTICO DE CONHECIMENTOS PRÉVIOS (6 SITUAÇÕES REAIS DE FÁBRICA)
+    const DIAGNOSTICO_QUESTIONS = [
+      {
+        q: "1. Você chega no setor de corte e vê uma pilha gigante de peças prontas que ninguém pediu ainda, ocupando corredor e juntando poeira. Na linguagem da fábrica, qual é o pior desperdício aí?",
+        options: [
+          "Superprodução — produzir antes da hora ou além do que o próximo setor precisa.",
+          "Falta de hora extra da equipe de logística.",
+          "Excesso de manutenção preventiva nas máquinas de corte."
+        ],
+        correct: 0,
+        explanation: "Na mosca! Na Toyota, a Superprodução é considerada o 'pai de todos os desperdícios', porque ela esconde problemas, trava dinheiro parado em estoque, ocupa espaço e gera transporte extra."
+      },
+      {
+        q: "2. O cliente pediu 500 mesas, mas o almoxarifado não sabe quantos parafusos, chapas e pés metálicos separar. Qual documento técnico da fábrica traz essa 'receita de bolo' completa do produto?",
+        options: [
+          "RNC (Relatório de Não Conformidade)",
+          "BOM (Bill of Materials / Lista de Materiais)",
+          "Checklist de limpeza do 5S"
+        ],
+        correct: 1,
+        explanation: "Isso mesmo! A BOM (Lista de Materiais) funciona como a receita detalhada do produto: mostra cada peça, subconjunto e quantidade exata para fabricar uma unidade."
+      },
+      {
+        q: "3. Numa linha de produção de móveis: o Corte faz 100/dia, a Pintura faz 60/dia e a Montagem faz 70/dia. O cliente quer 80 móveis/dia. Se você turbinar só a Pintura para 90/dia, você já entrega os 80?",
+        options: [
+          "Sim! Como a Pintura era o menor número, o problema acaba na hora.",
+          "Não! A Montagem (70/dia) passa a barrar a linha e só saem 70 móveis/dia.",
+          "Sim, desde que o setor de Corte faça hora extra."
+        ],
+        correct: 1,
+        explanation: "Pega essa visão! Uma corrente arrebenta no elo mais fraco. Se você resolve só a Pintura (60), a Montagem (70) continua abaixo da demanda de 80/dia. Para bater 80/dia, tem que agir nos DOIS gargalos!"
+      },
+      {
+        q: "4. Qual a diferença entre o Custo Fixo e o Custo Variável de uma indústria?",
+        options: [
+          "Custo Fixo nunca muda de valor no boleto; Custo Variável é só o salário do gerente.",
+          "Custo Fixo existe mesmo com a fábrica parada (ex: aluguel); Custo Variável sobe ou desce conforme a produção (ex: matéria-prima).",
+          "Não existe diferença, tudo entra na mesma conta no fim do mês."
+        ],
+        correct: 1,
+        explanation: "Perfeito! Se a fábrica produzir 10 peças ou 10.000 peças no mês, o aluguel do galpão (Custo Fixo) continua lá. Já a chapa de aço, a tinta e a embalagem (Custos Variáveis) acompanham o volume produzido."
+      },
+      {
+        q: "5. Um sensor instalado num motor elétrico avisa no computador que a vibração subiu fora do normal e o rolamento vai falhar em 15 dias — antes de quebrar! Que tipo de manutenção é essa?",
+        options: [
+          "Manutenção Corretiva Emergencial",
+          "Manutenção Preditiva",
+          "Manutenção por Quebra"
+        ],
+        correct: 1,
+        explanation: "Exato! A Manutenção Preditiva monitora a condição real do equipamento em funcionamento (vibração, temperatura, óleo, ultrassom) para agir no momento certo antes da falha acontecer."
+      },
+      {
+        q: "6. Quando uma peça sai fora da medida no controle de qualidade, qual documento formaliza o problema para investigar a causa e decidir se retrabalha ou descarta?",
+        options: [
+          "RNC — Relatório de Não Conformidade",
+          "Ordem de Compra do fornecedor",
+          "Cartão Kanban de transporte"
+        ],
+        correct: 0,
+        explanation: "Boa! O RNC (Relatório de Não Conformidade) registra o desvio, isola o lote suspeito, evita que peça ruim chegue ao cliente e dispara a análise de causa raiz."
+      }
+    ];
+
+    // 2. DADOS DA AULA 02 — REDUÇÃO DE DESPERDÍCIOS E CUSTOS
+    const WASTES_DATA = [
+      {
+        num: "1º",
+        tag: "Clássico Toyota",
+        name: "Superprodução",
+        short: "Produzir mais ou antes do necessário",
+        desc: "É fabricar em quantidade maior do que o cliente (interno ou externo) pediu ou produzir antecipadamente 'só para não deixar a máquina parada'.",
+        example: "O setor de estamparia produz 2.000 suportes sendo que a montagem só consome 400 na semana. Resultado: corredores entupidos e capital parado.",
+        solution: "Produção puxada (Kanban / Just-in-Time), nivelamento de produção e ajuste do tamanho de lote."
+      },
+      {
+        num: "2º",
+        tag: "Clássico Toyota",
+        name: "Espera",
+        short: "Pessoas ou máquinas paradas aguardando",
+        desc: "Tempo morto em que o operador ou o equipamento fica parado esperando matéria-prima, aprovação de supervisor, setup demorado ou manutenção.",
+        example: "Operador espera 45 minutos pelo empilhadeirista trazer bobina de aço ou aguarda técnico liberar o setup da prensa.",
+        solution: "Setup rápido (SMED), sincronização de fluxo, manutenção preventiva e abastecimento programado."
+      },
+      {
+        num: "3º",
+        tag: "Clássico Toyota",
+        name: "Transporte",
+        short: "Movimentação desnecessária de materiais",
+        desc: "Mover peças, ferramentas ou insumos de um galpão para outro sem que isso agregue nenhum valor ao produto final — e ainda aumentando o risco de amassar ou riscar.",
+        example: "A peça é cortada no Galpão A, atravessa o pátio de empilhadeira até o Galpão C para soldar, e volta ao Galpão A para pintar.",
+        solution: "Layout celular (máquinas organizadas na sequência do fluxo), redução de distâncias e abastecimento ponto a ponto."
+      },
+      {
+        num: "4º",
+        tag: "Clássico Toyota",
+        name: "Processamento Excessivo",
+        short: "Fazer etapas ou acabamentos que o cliente não precisa",
+        desc: "Executar operações redundantes, tolerâncias exageradas ou inspeções repetidas que consomem tempo e energia sem agregar valor percebido.",
+        example: "Polir internamente uma peça estrutural que ficará totalmente escondida dentro da carcaça da máquina.",
+        solution: "Revisão de roteiros de fabricação, padronização de trabalho e análise de engenharia de valor."
+      },
+      {
+        num: "5º",
+        tag: "Clássico Toyota",
+        name: "Excesso de Estoque",
+        short: "Acúmulo de matéria-prima, WIP ou produto acabado",
+        desc: "Estoque alto imobiliza dinheiro, exige espaço físico, gera custo de armazenagem, risco de vencimento/ferrugem e esconde gargalos da fábrica.",
+        example: "Comprar tinta para 8 meses para ganhar 3% de desconto, mas 25% das latas vencem ou endurecem no almoxarifado.",
+        solution: "Controle de estoque mínimo/máximo, MRP bem parametrizado e entregas fracionadas (JIT)."
+      },
+      {
+        num: "6º",
+        tag: "Clássico Toyota",
+        name: "Movimentação Desnecessária",
+        short: "Deslocamento e esforço físico inútil do operador",
+        desc: "Diferente do transporte (que é do material), a movimentação é do trabalhador: andar atrás de ferramenta, abaixar toda hora, procurar gabarito.",
+        example: "Operador caminha 15 metros até a bancada comum toda vez que precisa pegar um paquímetro ou chave Allen.",
+        solution: "Aplicação do 5S (Seiton - senso de organização), quadro de sombras e ergonomia no posto de trabalho."
+      },
+      {
+        num: "7º",
+        tag: "Clássico Toyota",
+        name: "Defeitos e Retrabalho",
+        short: "Peças fora do padrão que exigem refazer ou descartar",
+        desc: "Produzir itens defeituosos consome matéria-prima, energia, hora-máquina e ainda exige retrabalho ou sucateamento. Custa até 5x mais caro!",
+        example: "Furação fora de centro em 60 chapas exige preencher RNC, desmontar conjunto, retrabalhar furos e reinspecionar.",
+        solution: "Dispositivos à prova de erro (Poka-Yoke), checklists operacionais e inspeção na fonte."
+      },
+      {
+        num: "8º",
+        tag: "Lean Moderno (8º Desperdício)",
+        name: "Talento Humano Desperdiçado",
+        short: "Ignorar ideias e conhecimentos de quem opera o processo",
+        desc: "Não aproveitar a experiência, sugestões de melhoria e capacidade de resolver problemas dos operadores e aprendizes que vivem o chão de fábrica todo dia.",
+        example: "O operador sabe que um gabarito evita erro de montagem, mas ninguém ouve sua sugestão ou dá espaço para testar.",
+        solution: "Grupos de melhoria contínua (Kaizen), caixas/quadros de ideias, autonomia e capacitação técnica."
+      }
+    ];
+
+    const ISHIKAWA_DATA = {
+      "Método": {
+        icon: "📋",
+        causes: ["Falta de instrução de trabalho padronizada (POP)", "Sequência de montagem invertida", "Ausência de checklist antes de liberar o lote"],
+        action: "Criar POP visual ilustrado no posto e checklist obrigatório de liberação."
+      },
+      "Máquina": {
+        icon: "⚙️",
+        causes: ["Ferramenta de corte desgastada", "Folga no eixo / falta de calibração", "Manutenção corretiva atrasada"],
+        action: "Incluir verificação de folga e troca programada de ferramenta na preventiva."
+      },
+      "Material": {
+        icon: "📦",
+        causes: ["Lote de chapa com espessura irregular", "Umidade no insumo armazenado", "Fornecedor sem homologação de qualidade"],
+        action: "Inspeção de recebimento por amostragem e armazenamento em área seca."
+      },
+      "Mão de Obra": {
+        icon: "👷",
+        causes: ["Falta de treinamento prático no equipamento novo", "Fadiga por excesso de hora extra", "Comunicação falha na troca de turno"],
+        action: "Matriz de polivalência, treinamento prático e passagem de turno estruturada."
+      },
+      "Medição": {
+        icon: "📏",
+        causes: ["Paquímetro descalibrado", "Critério visual subjetivo ('no olhômetro')", "Falta de gabarito passa/não-passa"],
+        action: "Plano de calibração periódica e criação de gabarito físico rápido."
+      },
+      "Meio Ambiente": {
+        icon: "🌡️",
+        causes: ["Iluminação fraca na bancada de inspeção", "Temperatura elevada afetando dilatação/cura", "Ruído e poeira excessivos"],
+        action: "Adequar luminárias LED na inspeção e exaustão localizada."
+      }
+    };
+
+    // BANCO COMPLETO DE KPIs DA AULA 02 (COM FÓRMULAS E EXEMPLOS PASSO A PASSO)
+    const KPIS_AULA02_DATA = {
+      MTBF_MTTR: {
+        sigla: "MTBF & MTTR",
+        nome: "Confiabilidade & Manutenibilidade (Dupla Dinâmica)",
+        tag: "Manutenção & Disponibilidade",
+        color: "sky",
+        oQueMede: "Enquanto o MTBF (Tempo Médio Entre Falhas) mede quanto tempo a máquina aguenta rodando antes de quebrar, o MTTR (Tempo Médio Para Reparo) mede a velocidade da equipe de manutenção para consertá-la e colocá-la de volta em operação. Juntos, eles definem a Disponibilidade real do equipamento!",
+        formula: "MTBF = Tempo Total Rodando ÷ Nº de Falhas  |  MTTR = Tempo Total em Reparo ÷ Nº de Falhas  |  Disponibilidade = [MTBF ÷ (MTBF + MTTR)] × 100",
+        exemploPassos: [
+          "Cenário: Uma prensa hidráulica foi programada para trabalhar 200 horas no mês, mas teve 4 quebras que somaram 8 horas paradas em manutenção.",
+          "1º Passo — Tempo efetivo rodando: 200h programadas - 8h paradas = 192 horas rodando.",
+          "2º Passo — Cálculo do MTBF: 192h ÷ 4 falhas = 48 horas (em média, a prensa roda 48h antes de falhar).",
+          "3º Passo — Cálculo do MTTR: 8h paradas ÷ 4 falhas = 2 horas (em média, a manutenção leva 2h para consertar).",
+          "4º Passo — Disponibilidade Inerente: [48 ÷ (48 + 2)] × 100 = (48 ÷ 50) × 100 = 96,0% de disponibilidade!"
+        ],
+        dicaPratica: "Quer aumentar a disponibilidade? Suba o MTBF (com manutenção preventiva/preditiva) e baixe o MTTR (com peças sobressalentes organizadas no 5S e diagnóstico rápido)!"
+      },
+      OEE: {
+        sigla: "OEE",
+        nome: "Overall Equipment Effectiveness (Eficiência Global do Equipamento)",
+        tag: "Produtividade & Eficiência",
+        color: "emerald",
+        oQueMede: "É o 'boletim completo' da máquina! Cruza três fatores para mostrar quanto do tempo planejado virou produto bom de verdade na velocidade máxima.",
+        formula: "OEE = Disponibilidade (%) × Performance (%) × Qualidade (%)",
+        exemploPassos: [
+          "Cenário: Em um turno de 8h (480 min), uma injetora ficou 48 min parada para troca de molde (setup). No tempo restante (432 min), produziu 380 peças (velocidade nominal era 1 peça/min), e 19 peças saíram com rebarba (defeito).",
+          "1º Passo — Disponibilidade: (432 min rodando ÷ 480 min planejados) = 0,90 (90%).",
+          "2º Passo — Performance (Ritmo): 380 peças produzidas ÷ 432 peças possíveis no tempo ativo = 0,879 (87,9%).",
+          "3º Passo — Qualidade: (380 - 19) = 361 peças boas ÷ 380 produzidas = 0,95 (95%).",
+          "4º Passo — OEE Final: 0,90 × 0,879 × 0,95 = 0,751 → OEE de 75,1% (Meta Classe Mundial é ≥ 85%)."
+        ],
+        dicaPratica: "Nunca olhe só a velocidade da máquina! Uma máquina super-rápida que quebra toda hora ou gera refugo tem OEE baixo."
+      },
+      FPY: {
+        sigla: "FPY",
+        nome: "First Pass Yield (Rendimento de Primeira Passagem)",
+        tag: "Qualidade na Fonte",
+        color: "indigo",
+        oQueMede: "Mostra a porcentagem de peças que passaram pela linha e foram aprovadas logo de primeira, sem precisar de nenhum retrabalho, ajuste ou descarte.",
+        formula: "FPY (%) = (Peças Aprovadas de Primeira ÷ Total de Peças Iniciadas no Processo) × 100",
+        exemploPassos: [
+          "Cenário: Um lote de 500 suportes metálicos entrou na linha de solda e pintura.",
+          "Na inspeção final, 460 suportes passaram direto sem nenhum defeito.",
+          "Outros 30 suportes precisaram voltar para lixar e repintar (retrabalho) e 10 foram sucateados.",
+          "Cálculo: (460 peças boas de primeira ÷ 500 peças iniciadas) × 100 = 92,0% de FPY."
+        ],
+        dicaPratica: "Mesmo que os 30 suportes retrabalhados fiquem bons depois, no FPY eles contam como falha porque consumiram tempo e material extra!"
+      },
+      TCO: {
+        sigla: "TCO",
+        nome: "Total Cost of Ownership (Custo Total de Propriedade)",
+        tag: "Custos & Investimentos",
+        color: "amber",
+        oQueMede: "Calcula quanto uma máquina ou equipamento custa de verdade ao longo de toda a sua vida útil — somando compra, energia, manutenção e paradas, e descontando o valor de revenda.",
+        formula: "TCO = Preço de Compra + Instalação + (Custo Anual Energia + Manutenção + Paradas) × Anos − Valor Residual",
+        exemploPassos: [
+          "Cenário: Comparando dois compressores para uso por 5 anos:",
+          "Compressor A (Mais barato na loja): Compra R$ 40.000 + R$ 18.000/ano de energia e manutenção × 5 anos − R$ 5.000 revenda = R$ 125.000 de TCO.",
+          "Compressor B (Alta eficiência): Compra R$ 52.000 + R$ 11.000/ano de energia e manutenção × 5 anos − R$ 10.000 revenda = R$ 97.000 de TCO.",
+          "Resultado: O Compressor B custou R$ 12 mil a mais na compra, mas gerou uma economia real de R$ 28.000 no TCO!"
+        ],
+        dicaPratica: "Na indústria, o preço da etiqueta na compra costuma representar só 20% a 30% do TCO. O resto é energia e manutenção!"
+      },
+      PRODUTIVIDADE: {
+        sigla: "Produtividade",
+        nome: "Índice de Produtividade Operacional",
+        tag: "Desempenho de Recursos",
+        color: "sky",
+        oQueMede: "Relaciona o quanto a fábrica produziu (saídas) com a quantidade de recursos que gastou para isso (horas trabalhadas, matéria-prima ou energia).",
+        formula: "Produtividade = Quantidade Produzida (Saídas) ÷ Recursos Consumidos (Entradas)",
+        exemploPassos: [
+          "Cenário: Uma célula com 4 operadores trabalhando 8 horas por dia (32 horas-homem/dia) produziu 256 caixas montadas.",
+          "Cálculo por hora-homem: 256 caixas ÷ 32 horas-homem = 8,0 caixas por hora-homem.",
+          "Após organizar a bancada com 5S e gabarito, a mesma equipe passou a montar 304 caixas no mesmo turno.",
+          "Nova Produtividade: 304 ÷ 32 = 9,5 caixas/hora-homem (+18,75% de ganho sem contratar ninguém!)."
+        ],
+        dicaPratica: "Aumentar produtividade não é 'correr mais rápido', é eliminar movimentos inúteis, esperas e retrabalhos."
+      },
+      CICLO: {
+        sigla: "Tempo de Ciclo",
+        nome: "Tempo de Ciclo (Cycle Time)",
+        tag: "Fluxo & Balanceamento",
+        color: "orange",
+        oQueMede: "É o tempo médio real que a linha leva para entregar uma unidade pronta a cada saída da operação.",
+        formula: "Tempo de Ciclo = Tempo Líquido de Produção ÷ Número de Unidades Produzidas",
+        exemploPassos: [
+          "Cenário: Em um turno de 8 horas (480 minutos), desconta-se 30 minutos de ginástica laboral, limpeza 5S e setup.",
+          "Tempo Líquido de Produção: 480 - 30 = 450 minutos disponíveis.",
+          "Nesse período, a linha entregou 150 conjuntos montados.",
+          "Cálculo: 450 minutos ÷ 150 unidades = 3,0 minutos por unidade (sai 1 peça pronta a cada 3 minutos)."
+        ],
+        dicaPratica: "Para nunca atrasar pedidos, o Tempo de Ciclo da máquina gargalo precisa ser menor ou igual ao Takt Time (ritmo pedido pelo cliente)."
+      },
+      OTD: {
+        sigla: "OTD",
+        nome: "On-Time Delivery (Entregas no Prazo)",
+        tag: "Atendimento ao Cliente",
+        color: "emerald",
+        oQueMede: "Mede a confiabilidade da fábrica perante o cliente: de cada 100 pedidos entregues, quantos chegaram dentro da data combinada.",
+        formula: "OTD (%) = (Pedidos Entregues no Prazo ÷ Total de Pedidos Entregues) × 100",
+        exemploPassos: [
+          "Cenário: No mês passado, a expedição despachou 120 pedidos de clientes.",
+          "Por conta de atraso na pintura e falta de parafuso, 9 pedidos saíram com 2 dias de atraso (111 saíram no prazo).",
+          "Cálculo: (111 pedidos no prazo ÷ 120 pedidos totais) × 100 = 92,5% de OTD."
+        ],
+        dicaPratica: "Empresas automotivas e grandes indústrias exigem OTD acima de 98% de seus fornecedores e aplicam multas pesadas por atraso."
+      },
+      DOWNTIME: {
+        sigla: "Downtime",
+        nome: "Taxa de Downtime (Tempo de Máquina Parada)",
+        tag: "Perdas de Disponibilidade",
+        color: "rose",
+        oQueMede: "Mostra o percentual do tempo programado em que o equipamento ficou parado (por quebra, falta de material, setup demorado ou espera).",
+        formula: "Taxa de Downtime (%) = (Horas de Máquina Parada ÷ Horas Totais Programadas) × 100",
+        exemploPassos: [
+          "Cenário: Uma linha de envase foi programada para rodar 160 horas no mês.",
+          "Somando paradas por quebra (10h), espera de embalagem (6h) e setup (8h), a linha ficou parada 24 horas.",
+          "Cálculo: (24 horas paradas ÷ 160 horas programadas) × 100 = 15,0% de Downtime (ou seja, só rodou 85% do tempo)."
+        ],
+        dicaPratica: "Separar o Downtime Planejado (manutenção preventiva agendada) do Não Planejado (quebras surpresa) ajuda a atacar os piores vilões."
+      },
+      CUSTO_UNIT: {
+        sigla: "Custo Unitário",
+        nome: "Custo Unitário de Produção",
+        tag: "Rentabilidade",
+        color: "slate",
+        oQueMede: "Quanto custa fabricar cada unidade individual do produto, somando a parcela dos custos fixos da fábrica com os custos variáveis da peça.",
+        formula: "Custo Unitário = (Custos Fixos Totais + Custos Variáveis Totais) ÷ Quantidade Produzida",
+        exemploPassos: [
+          "Cenário: Uma marcenaria tem R$ 20.000 de custos fixos no mês (aluguel, salários fixos, seguros) e gasta R$ 60,00 de madeira/ferragens por cadeira.",
+          "Se fabricar 500 cadeiras no mês: Custos Variáveis = 500 × R$ 60 = R$ 30.000.",
+          "Custo Total: R$ 20.000 (fixo) + R$ 30.000 (variável) = R$ 50.000.",
+          "Custo Unitário: R$ 50.000 ÷ 500 cadeiras = R$ 100,00 por cadeira (R$ 40 fixo + R$ 60 variável)."
+        ],
+        dicaPratica: "Se essa mesma fábrica produzir 1.000 cadeiras no mês, o custo fixo por cadeira cai pela metade (R$ 20), baixando o custo unitário para R$ 80,00!"
+      }
+    };
+
+    const QUIZ_AULA02 = [
+      {
+        q: "1. Na filosofia Lean Manufacturing, o que caracteriza exatamente um 'desperdício' na linha de produção?",
+        options: [
+          "Qualquer atividade que consome recursos (tempo, material, energia) sem agregar valor percebido pelo cliente.",
+          "Apenas o lixo orgânico e sucatas metálicas descartadas no fim do turno.",
+          "O tempo gasto com manutenção preventiva e treinamentos de segurança.",
+          "Toda hora extra aprovada para atender um pico sazonal de vendas."
+        ],
+        correct: 0,
+        whyCorrect: "Perfeito! Desperdício (Muda) é todo esforço ou recurso gasto que o cliente não pagaria se soubesse — como esperar, retrabalhar, transportar à toa ou estocar em excesso.",
+        whyWrong: "Cuidado: sucata é apenas um tipo de desperdício (defeitos). Já manutenção preventiva e treinamento são investimentos que evitam quebras e erros!"
+      },
+      {
+        q: "2. Uma empresa paga R$ 18.000,00 de aluguel do galpão e R$ 4.000,00 de seguro predial por mês. Se a produção cair pela metade neste mês, o que acontece com esses valores?",
+        options: [
+          "Caem pela metade automaticamente, pois são custos variáveis.",
+          "Permanecem inalterados no curto prazo, pois são custos fixos.",
+          "Zeram se a fábrica parar por 15 dias.",
+          "São transferidos para o custo da matéria-prima."
+        ],
+        correct: 1,
+        whyCorrect: "Na mosca! Aluguel e seguro são Custos Fixos: independem do volume produzido no mês. Por isso, produzir mais dilui o custo fixo por peça!",
+        whyWrong: "Não se confunda: custos que variam conforme o volume produzido são os Custos Variáveis (matéria-prima, energia das máquinas, embalagem)."
+      },
+      {
+        q: "3. Por que o retrabalho de uma peça defeituosa pode custar até 5 vezes mais caro do que fazê-la certa da primeira vez?",
+        options: [
+          "Porque o governo cobra imposto dobrado sobre peças retrabalhadas.",
+          "Porque soma o custo original perdido + tempo de desmontagem/refazer + máquina ocupada deixando de produzir peça nova + reinspeção.",
+          "Apenas pelo valor da energia elétrica gasta na lâmpada da bancada.",
+          "Na verdade o retrabalho não gera custo extra se o operador já recebe salário fixo."
+        ],
+        correct: 1,
+        whyCorrect: "Excelente raciocínio! O maior prejuízo escondido do retrabalho é o 'custo de oportunidade': enquanto máquina e operador refazem uma peça velha, deixam de produzir uma peça nova para vender.",
+        whyWrong: "Mesmo com salário fixo, o tempo gasto refazendo algo rouba capacidade produtiva da fábrica, atrasa entregas e consome insumos extras."
+      },
+      {
+        q: "4. Na metodologia 5S, qual senso trata especificamente de separar o que é útil do que é inútil no posto de trabalho, eliminando itens sem uso?",
+        options: [
+          "Seiton (Senso de Ordenação / Organização)",
+          "Seiri (Senso de Utilização / Descarte)",
+          "Seiso (Senso de Limpeza)",
+          "Shitsuke (Senso de Disciplina)"
+        ],
+        correct: 1,
+        whyCorrect: "Boa! O 1º S é o Seiri (Utilização): identificar o que realmente precisa estar ali para trabalhar e retirar ferramentas quebradas, papéis velhos e sobras.",
+        whyWrong: "Lembre da sequência: 1º Seiri (Utilização/Separar), 2º Seiton (Ordenação - 'um lugar para cada coisa'), 3º Seiso (Limpeza), 4º Seiketsu (Padronização), 5º Shitsuke (Disciplina)."
+      },
+      {
+        q: "5. O Diagrama de Ishikawa (Espinha de Peixe) organiza as possíveis causas raiz de um problema em quais 6 categorias (os 6M)?",
+        options: [
+          "Meta, Margem, Mercado, Marketing, Lucro e Preço.",
+          "Método, Máquina, Material, Mão de Obra, Medição e Meio Ambiente.",
+          "Manutenção, Montagem, Movimentação, Estoque, Espera e Transporte.",
+          "Motivo, Melhoria, Monitoramento, Mudança, Medida e Modelo."
+        ],
+        correct: 1,
+        whyCorrect: "Isso mesmo! Os 6M do Ishikawa ajudam a equipe a investigar um defeito olhando para todos os ângulos do processo produtivo, sem culpar só o operador.",
+        whyWrong: "Os 6M clássicos da qualidade são: Método, Máquina, Material, Mão de Obra, Medição e Meio Ambiente."
+      },
+      {
+        q: "6. Uma máquina rodou 190 horas no mês e teve 5 falhas que somaram 10 horas paradas em manutenção. Qual é o MTBF e o MTTR desse equipamento, respectivamente?",
+        options: [
+          "MTBF = 38 horas e MTTR = 2 horas (Disponibilidade de 95%).",
+          "MTBF = 2 horas e MTTR = 38 horas.",
+          "MTBF = 190 horas e MTTR = 10 horas.",
+          "MTBF = 40 horas e MTTR = 5 horas."
+        ],
+        correct: 0,
+        whyCorrect: "Cálculo perfeito! MTBF = 190h rodando ÷ 5 falhas = 38h entre falhas. MTTR = 10h paradas ÷ 5 falhas = 2h por reparo. Juntos dão Disponibilidade = 38 ÷ (38 + 2) = 95%!",
+        whyWrong: "Lembre da fórmula: MTBF divide o tempo RODANDO pelo nº de falhas (190 ÷ 5 = 38h); MTTR divide o tempo PARADO EM REPARO pelo nº de falhas (10 ÷ 5 = 2h)."
+      }
+    ];
+
+    // 3. DADOS DA AULA 03 — PROCESSOS DE PRODUÇÃO INDUSTRIAL
+    const DOCS_DATA = {
+      OP: {
+        code: "OP-2026-084",
+        title: "Ordem de Produção (OP)",
+        who: "Emitida pelo PPCP para o Supervisor / Líder de Linha",
+        purpose: "Autoriza formalmente a fabricação de um lote, informando o produto, quantidade, data de início/entrega e prioridade.",
+        sample: [
+          "Produto: Mesa de Escritório Executive 1,40m (Cód. ME-140)",
+          "Quantidade Programada: 500 unidades | Prazo: 15 dias úteis",
+          "Setores Envolvidos: Corte CNC → Furação → Acabamento → Embalagem",
+          "Status: LIBERADA PARA EXECUÇÃO"
+        ]
+      },
+      BOM: {
+        code: "BOM-ME-140",
+        title: "Lista de Materiais (Bill of Materials - BOM)",
+        who: "Elaborada pela Engenharia de Produto",
+        purpose: "Funciona como a 'receita técnica' do produto, detalhando cada componente, matéria-prima e quantidade necessária por unidade.",
+        sample: [
+          "1x Tampo MDP 25mm Carvalho (1400x700mm)",
+          "4x Pés metálicos tubo 40x40 pintura epóxi",
+          "2x Gavetas com corrediça telescópica 350mm",
+          "1x Kit ferragens (16 parafusos, 8 cavilhas, 4 sapatas)"
+        ]
+      },
+      RM: {
+        code: "RM-2026-319",
+        title: "Requisição de Material (RM)",
+        who: "Solicitada pela Produção ao Almoxarifado",
+        purpose: "Autoriza a saída física exata dos insumos do estoque para abastecer a OP, garantindo controle de custos e rastreabilidade.",
+        sample: [
+          "Referência: OP-2026-084 (Lote 1 de 5 — 100 mesas)",
+          "Item 1: 100 Chapas MDP 25mm | Item 2: 400 Pés metálicos",
+          "Item 3: 200 Gavetas | Item 4: 100 Kits ferragens",
+          "Conferido por: Almoxarife João M. | Recebido por: Líder Carla S."
+        ]
+      },
+      ROTEIRO: {
+        code: "ROT-ME-140",
+        title: "Roteiro de Fabricação",
+        who: "Elaborado pela Engenharia de Processos",
+        purpose: "Define a sequência obrigatória das operações, máquinas utilizadas, ferramentas e tempo padrão de cada etapa.",
+        sample: [
+          "Op. 10 — Corte CNC do tampo (Tempo padrão: 4,0 min/un)",
+          "Op. 20 — Furação múltipla e colagem de borda (6,5 min/un)",
+          "Op. 30 — Pré-montagem estrutura e gavetas (8,0 min/un)",
+          "Op. 40 — Inspeção final e embalagem (4,35 min/un) | Total: 22,85 min/un"
+        ]
+      },
+      RNC: {
+        code: "RNC-2026-017",
+        title: "Relatório de Não Conformidade (RNC)",
+        who: "Aberto pelo Controle de Qualidade ou Operador",
+        purpose: "Registra qualquer desvio fora da especificação, bloqueia o lote suspeito e dispara ação corretiva (retrabalho, concessão ou sucata).",
+        sample: [
+          "Ocorrência: 50 camisetas com costura lateral descosturando (Lote #88)",
+          "Disposição Imediata: Lote segregado na área vermelha de quarentena",
+          "Ação Definida: Emissão de Ordem de Retrabalho + ajuste de tensão da máquina",
+          "Reinspeção: 100% aprovadas após retrabalho"
+        ]
+      }
+    };
+
+    const QUIZ_AULA03 = [
+      {
+        q: "1. Na cadeia de produção industrial, qual é a ordem lógica correta das 5 etapas principais?",
+        options: [
+          "Processamento → Aquisição de Materiais → Planejamento → Expedição → Qualidade",
+          "Planejamento da Produção → Aquisição de Materiais → Processamento → Controle de Qualidade → Armazenagem e Expedição",
+          "Expedição → Controle de Qualidade → Planejamento → Processamento → Compras",
+          "Aquisição de Materiais → Expedição → Processamento → Planejamento → Qualidade"
+        ],
+        correct: 1,
+        whyCorrect: "Na mosca! Primeiro se planeja o que e quanto produzir, depois se garante os materiais, executa-se a transformação, valida-se a qualidade e só então armazena/expede.",
+        whyWrong: "Não dá para processar sem planejar e ter material, nem expedir antes do controle de qualidade aprovar o lote!"
+      },
+      {
+        q: "2. Qual documento administrativo funciona como a 'receita técnica' do produto, listando todos os componentes e quantidades para fabricar uma unidade?",
+        options: [
+          "RNC (Relatório de Não Conformidade)",
+          "BOM (Bill of Materials / Lista de Materiais)",
+          "Ficha de EPI",
+          "Nota Fiscal de Saída"
+        ],
+        correct: 1,
+        whyCorrect: "Exato! A BOM (Lista de Materiais) permite calcular exatamente quantos insumos requisitar para qualquer tamanho de lote.",
+        whyWrong: "RNC trata de defeitos/desvios; a estrutura de componentes do produto fica registrada na BOM (Lista de Materiais)."
+      },
+      {
+        q: "3. No exemplo da Volkswagen (São Bernardo do Campo), o que acontece na etapa de Pintura automotiva?",
+        options: [
+          "A carroceria é pintada com rolo manual e seca ao sol por 2 dias.",
+          "Passa por 6 etapas (incluindo pré-tratamento anticorrosivo e aplicação robótica) e cura em estufas a 180°C.",
+          "É feita antes mesmo de estampar e soldar as chapas de aço.",
+          "Não existe controle de camada de tinta na indústria automotiva."
+        ],
+        correct: 1,
+        whyCorrect: "Perfeito! A pintura automotiva envolve tratamento químico contra corrosão, camadas de primer, base e verniz aplicadas por robôs e cura em estufa a 180°C.",
+        whyWrong: "Na linha automotiva moderna, a carroceria montada ('body-in-white') passa por 6 etapas automatizadas e estufa a 180°C para garantir durabilidade."
+      },
+      {
+        q: "4. Na indústria têxtil FioDourado, 50 camisetas de um lote de 1.000 apresentaram defeito de costura. Qual sequência documental garante rastreabilidade correta?",
+        options: [
+          "Misturar as 50 com as boas e enviar ao cliente para não atrasar.",
+          "Abrir RNC para segregar as 50 peças → emitir Ordem de Retrabalho → reinspecionar e registrar na Ficha de Controle de Produção.",
+          "Jogar as 50 fora sem avisar ninguém para não baixar o indicador.",
+          "Emitir uma nova Ordem de Compra de tecido cru."
+        ],
+        correct: 1,
+        whyCorrect: "Show! Segregar com RNC evita que defeito chegue ao cliente, a Ordem de Retrabalho apropria o custo/tempo do conserto e a Ficha de Controle fecha o histórico do lote.",
+        whyWrong: "Esconder defeito ou mandar peça ruim ao cliente destrói a reputação da fábrica e impede descobrir a causa raiz na máquina de costura."
+      },
+      {
+        q: "5. Qual a diferença prática entre a Ordem de Produção (OP) e o Roteiro de Fabricação?",
+        options: [
+          "A OP diz 'O QUE e QUANTO produzir e até QUANDO'; o Roteiro diz 'COMO fazer, em quais máquinas e em quanto tempo padrão'.",
+          "São dois nomes diferentes para o mesmo documento financeiro.",
+          "O Roteiro é usado só pelo caminhoneiro na entrega; a OP fica no RH.",
+          "A OP lista apenas ferramentas de manutenção."
+        ],
+        correct: 0,
+        whyCorrect: "Definição cirúrgica! A OP é a autorização do lote e prazo; o Roteiro é o passo a passo operacional de máquinas, sequência e tempos.",
+        whyWrong: "Lembre-se: OP = autorização do lote/quantidade/prazo; Roteiro = sequência técnica de operações e tempos padrão."
+      }
+    ];
+
+    // 4. DADOS DA AULA 04 — PPCP
+    const QUIZ_AULA04 = [
+      {
+        q: "1. Qual é a principal diferença entre o Planejamento Estratégico, Tático e Operacional no PPCP?",
+        options: [
+          "Estratégico (1–5 anos, longo prazo e investimentos), Tático (3–18 meses, plano agregado/S&OP) e Operacional (diário/semanal, sequenciamento no chão de fábrica).",
+          "Estratégico é feito pelo operador; Operacional é feito apenas pelos acionistas.",
+          "Todos têm o mesmo horizonte de tempo (apenas 24 horas).",
+          "O Tático cuida somente da limpeza do refeitório."
+        ],
+        correct: 0,
+        whyCorrect: "Perfeito! Os três níveis formam uma cascata: a direção define onde chegar (Estratégico), a gerência equilibra recursos e demanda (Tático) e o PPCP/supervisão programa máquina por máquina na semana (Operacional).",
+        whyWrong: "Pense na pirâmide: Longo prazo = Estratégico (1-5 anos); Médio prazo = Tático (3-18 meses); Curto prazo/chão de fábrica = Operacional (dias/semanas)."
+      },
+      {
+        q: "2. Como funciona o MRP (Material Requirements Planning)?",
+        options: [
+          "Empurra materiais aleatoriamente sem olhar estoque.",
+          "Parte da demanda/plano mestre (MPS), 'explode' a Lista de Materiais (BOM), desconta o estoque disponível e calcula o que comprar ou produzir e em qual data.",
+          "Substitui todas as máquinas por robôs.",
+          "É um quadro colorido colado na parede sem uso de computador."
+        ],
+        correct: 1,
+        whyCorrect: "Na mosca! O MRP faz a conta exata de trás para frente usando o Lead Time: garante que os 130 mil itens de um avião Embraer cheguem na data exata da montagem.",
+        whyWrong: "O MRP é um sistema computacional baseado na explosão da BOM, saldos de estoque e lead times de compra/fabricação."
+      },
+      {
+        q: "3. Na metodologia OPT (Optimized Production Technology / Teoria das Restrições), qual é a regra de ouro sobre uma hora perdida no recurso GARGALO?",
+        options: [
+          "Não tem problema, pois os outros setores compensam fazendo hora extra.",
+          "Uma hora perdida no gargalo é uma hora perdida em TODO o sistema produtivo.",
+          "Deve-se colocar o gargalo para produzir peças sem demanda para manter ocupação.",
+          "O gargalo deve ser ignorado para focar nas máquinas mais rápidas."
+        ],
+        correct: 1,
+        whyCorrect: "Isso mesmo! Como o gargalo dita o ritmo máximo de saída da fábrica inteira, qualquer parada nele reduz diretamente o faturamento da empresa.",
+        whyWrong: "Setores não-gargalo têm folga e recuperam atrasos; já o gargalo trabalha no limite e determina quanto a fábrica entrega no fim do dia."
+      },
+      {
+        q: "4. O que caracteriza o sistema Just-in-Time (JIT) aplicado na Toyota de Sorocaba?",
+        options: [
+          "Manter estoque para 6 meses de peças para nunca faltar nada.",
+          "Produção puxada pela demanda real, entregas frequentes em pequenos lotes, estoque mínimo e qualidade zero defeito.",
+          "Produzir o máximo possível mesmo sem pedidos de clientes.",
+          "Eliminar totalmente o controle de qualidade para ganhar velocidade."
+        ],
+        correct: 1,
+        whyCorrect: "Show! No JIT, o processo posterior 'puxa' apenas o que precisa do processo anterior, reduzindo drasticamente estoques e desperdícios.",
+        whyWrong: "O JIT é justamente o oposto de grandes estoques: trabalha com fluxo contínuo, lotes pequenos e sincronia fina com fornecedores."
+      },
+      {
+        q: "5. Qual é a função principal dos cartões no sistema Kanban?",
+        options: [
+          "Punir operadores que demoram no setup.",
+          "Autorizar visualmente a produção ou movimentação de materiais e limitar o estoque em processo (WIP).",
+          "Substituir a nota fiscal eletrônica.",
+          "Registrar apenas o ponto eletrônico dos funcionários."
+        ],
+        correct: 1,
+        whyCorrect: "Exato! Sem cartão Kanban livre, o setor anterior NÃO produz. Isso trava a superprodução e mantém o fluxo visual e equilibrado.",
+        whyWrong: "O Kanban é um sinal visual de 'produção puxada': o cartão autoriza produzir ou transportar somente quando há consumo real."
+      },
+      {
+        q: "6. Como a Ambev utiliza o Plano de Produção para enfrentar o aumento de +40% na demanda durante o verão?",
+        options: [
+          "Deixa faltar cerveja e refrigerante no mercado e avisa que volta no inverno.",
+          "Antecipa estoque estratégico na entressafra, amplia para 3 turnos, contrata temporários e sincroniza fornecedores de latas e malte.",
+          "Demite metade da equipe no verão para economizar.",
+          "Para as manutenções preventivas durante todo o ano."
+        ],
+        correct: 1,
+        whyCorrect: "Boa! Esse é o coração do Planejamento Agregado (S&OP): usar estoques de antecipação, turnos extras e flexibilidade de mão de obra para atender picos sazonais.",
+        whyWrong: "Na gestão industrial, picos previsíveis (como verão, Páscoa ou Natal) são planejados meses antes combinando capacidade e estoque regulador."
+      }
+    ];
+
+    // 5. DADOS DA AULA 05 — PROCESSOS DE PRODUÇÃO E MANUTENÇÃO
+    const MAINTENANCE_TYPES = {
+      corretiva: {
+        title: "Manutenção Corretiva",
+        badge: "Reativa (Pós-Falha)",
+        color: "rose",
+        summary: "Atua depois que a falha ou quebra já aconteceu. Pode ser Emergencial (não planejada, máquina parou na hora) ou Planejada (defeito menor acompanhado para corrigir numa parada programada).",
+        pros: "Não exige investimento prévio em sensores ou planejamento complexo.",
+        cons: "Paradas inesperadas, atraso de entregas, custo alto de peças urgentes e risco de segurança.",
+        example: "Rompimento inesperado de uma correia transportadora no meio do turno parando toda a linha de envase."
+      },
+      preventiva: {
+        title: "Manutenção Preventiva",
+        badge: "Baseada no Tempo ou Uso",
+        color: "sky",
+        summary: "Intervenções programadas em intervalos fixos (horas trabalhadas, quilômetros ou calendário) para trocar peças de desgaste antes que falhem.",
+        pros: "Reduz quebras surpresa, permite programar paradas e comprar peças com antecedência.",
+        cons: "Pode trocar componentes que ainda tinham vida útil restante se o intervalo for conservador demais.",
+        example: "Trocar óleo e filtro de um compressor industrial rigorosamente a cada 500 horas de operação."
+      },
+      preditiva: {
+        title: "Manutenção Preditiva",
+        badge: "Baseada na Condição Real (Indústria 4.0)",
+        color: "emerald",
+        summary: "Monitora continuamente parâmetros físicos do equipamento em operação (análise de vibração, termografia, análise de óleo, ultrassom) para prever o momento exato da falha.",
+        pros: "Aproveita ao máximo a vida útil do componente e evita paradas não programadas.",
+        cons: "Requer instrumentação, sensores e equipe capacitada para interpretar dados.",
+        example: "Caso Petrobras (REPLAN): sensores identificaram desgaste de rolamento com 15 dias de antecedência, reduzindo custos em 35% e atingindo 98,5% de disponibilidade."
+      },
+      proativa: {
+        title: "Manutenção Proativa (Engenharia de Confiabilidade)",
+        badge: "Eliminação da Causa Raiz",
+        color: "amber",
+        summary: "Vai além de prever a falha: investiga por que o defeito acontece repetidamente e modifica o projeto, alinhamento, lubrificação ou operação para que nunca mais ocorra.",
+        pros: "Aumenta drasticamente o MTBF (Tempo Médio Entre Falhas) e reduz o custo total do ciclo de vida.",
+        cons: "Exige análise técnica aprofundada (FMEA, RCA - Análise de Causa Raiz).",
+        example: "Descobrir que um rolamento queima todo mês por desalinhamento da base do motor e reprojetar a fixação com alinhamento a laser."
+      }
+    };
+
+    const QUIZ_AULA05 = [
+      {
+        q: "1. Qual tipo de processo produtivo opera 24 horas por dia, 7 dias por semana, com altíssimo volume e fluxo ininterrupto (ex: refinarias de petróleo e siderúrgicas)?",
+        options: [
+          "Produção Unitária / Sob Encomenda",
+          "Produção Contínua",
+          "Produção Artesanal",
+          "Produção em Pequenos Lotes"
+        ],
+        correct: 1,
+        whyCorrect: "Na mosca! Processos contínuos não podem parar facilmente sem gerar prejuízos enormes de partida e limpeza (ex: alto-forno, refinaria, papel e celulose).",
+        whyWrong: "Produção unitária é para itens únicos (navios, satélites); para fluxo 24/7 ininterrupto o nome é Produção Contínua."
+      },
+      {
+        q: "2. Qual é a principal diferença entre a Manutenção Preventiva e a Manutenção Preditiva?",
+        options: [
+          "Não existe diferença, são sinônimos.",
+          "A Preventiva segue calendário/horas fixas de uso; a Preditiva monitora a condição real da máquina (vibração, temperatura, óleo) para agir só quando há sinal de desgaste.",
+          "A Preditiva só atua depois que a máquina pega fogo.",
+          "A Preventiva é proibida pela norma ISO 9001."
+        ],
+        correct: 1,
+        whyCorrect: "Perfeito! Enquanto a preventiva troca no 'tempo marcado' (ex: a cada 500h), a preditiva 'ouve' a máquina com sensores e intervém no momento exato.",
+        whyWrong: "Agir depois da quebra é Corretiva; agendar por tempo é Preventiva; monitorar sinais físicos reais é Preditiva."
+      },
+      {
+        q: "3. No cálculo do indicador OEE (Overall Equipment Effectiveness / Eficiência Global dos Equipamentos), quais três fatores são multiplicados?",
+        options: [
+          "Preço × Quantidade × Imposto",
+          "Disponibilidade × Performance (Desempenho) × Qualidade",
+          "Estoque × Transporte × Espera",
+          "Salário × Horas Extras × Turnos"
+        ],
+        correct: 1,
+        whyCorrect: "Isso mesmo! OEE = Disponibilidade (máquina rodando vs. parada) × Performance (velocidade real vs. nominal) × Qualidade (peças boas vs. total produzido). Classe mundial é ≥ 85%!",
+        whyWrong: "O OEE avalia a eficiência real de um equipamento cruzando três perdas: paradas (Disponibilidade), lentidão (Performance) e refugo/retrabalho (Qualidade)."
+      },
+      {
+        q: "4. Qual a diferença de foco entre um sistema ERP e um sistema MES dentro da fábrica?",
+        options: [
+          "O ERP cuida da gestão empresarial (financeiro, compras, vendas, estoque macro); o MES acompanha o chão de fábrica em tempo real (máquinas, OEE, apontamento de produção).",
+          "O MES é usado apenas pelo setor jurídico; o ERP controla a temperatura das caldeiras.",
+          "O ERP substitui completamente a necessidade de operadores.",
+          "Ambos servem apenas para editar apresentações de slides."
+        ],
+        correct: 0,
+        whyCorrect: "Show! O ERP é o cérebro administrativo do negócio, enquanto o MES (Manufacturing Execution System) é o sistema nervoso conectado direto às máquinas do chão de fábrica.",
+        whyWrong: "Lembre-se: ERP = gestão corporativa/negócios; MES = execução e monitoramento em tempo real no chão de fábrica."
+      },
+      {
+        q: "5. O que são os 'Gêmeos Digitais' (Digital Twins) na Indústria 4.0?",
+        options: [
+          "Dois operadores gêmeos trabalhando no mesmo turno.",
+          "Uma réplica virtual em tempo real de uma máquina ou linha física, alimentada por sensores IoT, que permite simular mudanças e prever falhas sem parar a fábrica real.",
+          "Impressoras 3D que imprimem peças duplicadas.",
+          "Backup em papel das ordens de produção."
+        ],
+        correct: 1,
+        whyCorrect: "Perfeito! Com um Gêmeo Digital, a engenharia testa alterações de velocidade, layout ou manutenção no modelo virtual antes de arriscar na linha real.",
+        whyWrong: "Digital Twin é a simulação virtual viva conectada aos dados reais da planta física via sensores IoT."
+      },
+      {
+        q: "6. No Desafio da Fábrica de Móveis (demanda de 80 móveis/dia; Corte = 100/dia; Pintura = 60/dia; Montagem = 70/dia), por que resolver apenas o gargalo da Pintura não garante entregar os 80 móveis/dia?",
+        options: [
+          "Porque o setor de Corte vai quebrar se a Pintura acelerar.",
+          "Porque a Montagem tem capacidade de 70 móveis/dia, tornando-se o segundo gargalo abaixo da demanda de 80 móveis/dia.",
+          "Porque 60 + 70 dá 130, então já sobrava capacidade.",
+          "Porque móveis não precisam passar pela montagem."
+        ],
+        correct: 1,
+        whyCorrect: "Excelente! Como a demanda é 80/dia, qualquer etapa com capacidade menor que 80 é restrição: Pintura (60) E Montagem (70) precisam ser ajustadas!",
+        whyWrong: "Capacidades em série não se somam — o fluxo é limitado pelo menor gargalo ativo. Subindo a Pintura acima de 70, a Montagem (70) passa a travar a entrega dos 80 móveis."
+      }
+    ];
+
+    // =========================================================================
+    // FUNÇÕES AUXILIARES E NAVEGAÇÃO
+    // =========================================================================
+    function showToast(msg, icon = '💡') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3600);
+    }
+
+    function toggleProjectionMode() {
+      document.body.classList.toggle('projection-mode');
+      const isProj = document.body.classList.contains('projection-mode');
+      const btn = document.getElementById('btn-projection');
+      btn.classList.toggle('bg-orange-600', isProj);
+      btn.classList.toggle('border-orange-500', isProj);
+      showToast(isProj ? 'Modo Projeção ativado: fontes ampliadas para sala!' : 'Modo padrão restaurado.', '📽️');
+    }
+
+    function updateGlobalProgress() {
+      // Total de itens rastreáveis: 6 diagnóstico + 6 quiz02 + 5 quiz03 + 6 quiz04 + 6 quiz05 = 29 questões
+      const total = 6 + QUIZ_AULA02.length + QUIZ_AULA03.length + QUIZ_AULA04.length + QUIZ_AULA05.length;
+      const done =
+        Object.keys(state.diagnosticoAnswers).length +
+        Object.keys(state.quizAnswers.aula02).length +
+        Object.keys(state.quizAnswers.aula03).length +
+        Object.keys(state.quizAnswers.aula04).length +
+        Object.keys(state.quizAnswers.aula05).length;
+
+      const pct = Math.min(100, Math.round((done / total) * 100));
+      document.getElementById('global-progress-text').textContent = `${pct}% (${done}/${total})`;
+      document.getElementById('global-progress-bar').style.width = `${pct}%`;
+    }
+
+    function switchMainTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition bg-sky-600 text-white shadow'
+          : 'main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition text-slate-300 hover:bg-slate-800';
+      });
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchSubTab(aulaKey, subKey) {
+      state.subTabs[aulaKey] = subKey;
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      const container = document.getElementById('app-content');
+      if (state.activeTab === 'diagnostico') {
+        container.innerHTML = renderDiagnostico();
+      } else if (state.activeTab === 'aula02') {
+        container.innerHTML = renderAula02();
+        bindAula02Simulator();
+        bindMtbfMttrCalculator();
+      } else if (state.activeTab === 'aula03') {
+        container.innerHTML = renderAula03();
+        bindAula03Simulator();
+      } else if (state.activeTab === 'aula04') {
+        container.innerHTML = renderAula04();
+        bindAula04Simulator();
+      } else if (state.activeTab === 'aula05') {
+        container.innerHTML = renderAula05();
+        bindAula05Simulator();
+      }
+      updateGlobalProgress();
+    }
+
+    // =========================================================================
+    // COMPONENTE GENÉRICO DE QUIZ COM EXPLICAÇÃO DETALHADA (ACERTO E ERRO)
+    // =========================================================================
+    function renderQuizSection(aulaKey, questions, title, subtitle) {
+      const answers = state.quizAnswers[aulaKey];
+      const answeredCount = Object.keys(answers).length;
+      const correctCount = Object.entries(answers).filter(([idx, opt]) => questions[idx].correct === opt).length;
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-6 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Fixação Ativa Comentada</span>
+              <h3 class="text-xl font-extrabold mt-1">${title}</h3>
+              <p class="text-sm text-slate-300 mt-1">${subtitle}</p>
+            </div>
+            <div class="bg-slate-800/90 border border-slate-700 px-4 py-3 rounded-xl text-center shrink-0">
+              <div class="text-xs text-slate-400">Seu Desempenho</div>
+              <div class="text-2xl font-extrabold text-emerald-400">${correctCount} <span class="text-sm font-normal text-slate-400">/ ${questions.length}</span></div>
+              <div class="text-[11px] text-slate-400">${answeredCount} respondida(s)</div>
+            </div>
+          </div>
+
+          <div class="space-y-5">
+            ${questions.map((item, qIdx) => {
+              const userChoice = answers[qIdx];
+              const isAnswered = userChoice !== undefined;
+              const isCorrect = isAnswered && userChoice === item.correct;
+
+              return `
+                <div class="bg-white border ${isAnswered ? (isCorrect ? 'border-emerald-300' : 'border-rose-300') : 'border-slate-200'} rounded-2xl p-5 sm:p-6 shadow-sm transition">
+                  <div class="flex items-start justify-between gap-3">
+                    <h4 class="font-bold text-slate-900 text-base leading-snug">${item.q}</h4>
+                    ${isAnswered ? `
+                      <span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                        ${isCorrect ? '✅ Acertou!' : '❌ Atenção!'}
+                      </span>
+                    ` : ''}
+                  </div>
+
+                  <div class="mt-4 grid gap-2.5">
+                    ${item.options.map((opt, oIdx) => {
+                      let btnStyle = 'border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 text-slate-700';
+                      let badge = String.fromCharCode(65 + oIdx);
+
+                      if (isAnswered) {
+                        if (oIdx === item.correct) {
+                          btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                          badge = '✓';
+                        } else if (oIdx === userChoice) {
+                          btnStyle = 'border-rose-500 bg-rose-50 text-rose-950';
+                          badge = '✕';
+                        } else {
+                          btnStyle = 'border-slate-100 bg-slate-50/60 text-slate-400';
+                        }
+                      }
+
+                      return `
+                        <button onclick="answerQuiz('${aulaKey}', ${qIdx}, ${oIdx})" class="w-full text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 ${btnStyle}">
+                          <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${isAnswered && oIdx === item.correct ? 'bg-emerald-600 text-white' : (isAnswered && oIdx === userChoice ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-700')}">
+                            ${badge}
+                          </span>
+                          <span class="text-sm leading-relaxed">${opt}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  ${isAnswered ? `
+                    <div class="mt-4 p-4 rounded-xl ${isCorrect ? 'bg-emerald-50/90 border border-emerald-200 text-emerald-950' : 'bg-amber-50/90 border border-amber-200 text-amber-950'} text-sm space-y-1.5">
+                      <div class="font-bold flex items-center gap-1.5">
+                        <span>${isCorrect ? '🎯 Por que você mandou bem:' : '💡 Entenda o raciocínio correto:'}</span>
+                      </div>
+                      <p class="leading-relaxed">${item.whyCorrect}</p>
+                      ${!isCorrect ? `<p class="text-xs text-amber-800 pt-1 border-t border-amber-200/70"><strong>Sobre a sua escolha:</strong> ${item.whyWrong}</p>` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${answeredCount > 0 ? `
+            <div class="flex justify-end">
+              <button onclick="resetQuiz('${aulaKey}')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-200/70 hover:bg-slate-200 transition">
+                🔄 Refazer Quiz desta Aula
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function answerQuiz(aulaKey, qIdx, optIdx) {
+      state.quizAnswers[aulaKey][qIdx] = optIdx;
+      renderCurrentTab();
+    }
+
+    function resetQuiz(aulaKey) {
+      state.quizAnswers[aulaKey] = {};
+      renderCurrentTab();
+      showToast('Quiz reiniciado! Bora testar de novo.', '🔄');
+    }
+
+    // =========================================================================
+    // ETAPA 0: RADAR INICIAL (DIAGNÓSTICO DE CONHECIMENTOS PRÉVIOS)
+    // =========================================================================
+    function answerDiagnostico(qIdx, optIdx) {
+      state.diagnosticoAnswers[qIdx] = optIdx;
+      renderCurrentTab();
+    }
+
+    function resetDiagnostico() {
+      state.diagnosticoAnswers = {};
+      renderCurrentTab();
+    }
+
+    function renderDiagnostico() {
+      const answeredCount = Object.keys(state.diagnosticoAnswers).length;
+      const correctCount = Object.entries(state.diagnosticoAnswers).filter(
+        ([idx, opt]) => DIAGNOSTICO_QUESTIONS[idx].correct === opt
+      ).length;
+      const allDone = answeredCount === DIAGNOSTICO_QUESTIONS.length;
+
+      let profileTitle = "Aprendiz em Aquecimento 🔧";
+      let profileDesc = "Você está dando os primeiros passos no chão de fábrica — e isso é ótimo! As simulações das Aulas 02 a 05 vão clarear cada conceito na prática.";
+      let profileColor = "from-sky-600 to-indigo-600";
+
+      if (correctCount >= 5) {
+        profileTitle = "Olho Clínico de Chão de Fábrica 🏆";
+        profileDesc = "Mandou muito bem! Você já tem ótima noção de gargalos, documentos industriais e manutenção. Use os simuladores para testar cenários avançados!";
+        profileColor = "from-emerald-600 to-teal-600";
+      } else if (correctCount >= 3) {
+        profileTitle = "Técnico em Evolução ⚙️";
+        profileDesc = "Você já domina a lógica básica da indústria, mas alguns detalhes sobre gargalos em série, documentos ou custos merecem atenção especial nas abas ao lado.";
+        profileColor = "from-orange-500 to-amber-600";
+      }
+
+      return `
+        <div class="space-y-6">
+          <!-- Hero de Boas-vindas com Animação Industrial -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm overflow-hidden relative">
+            <div class="grid lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-7 space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-bold">
+                  <span>🏭</span> Bem-vindo(a) à Jornada Industrial!
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
+                  Antes de ligar as máquinas: como está o seu <span class="text-sky-600">Radar de Fábrica</span>?
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                  Bora fazer um aquecimento rápido com <strong>6 situações reais do dia a dia industrial</strong>! Não vale nota — serve para você descobrir o que já sabe na prática e onde precisa ficar mais ligado nas Aulas 02, 03, 04 e 05.
+                </p>
+                <div class="flex flex-wrap gap-3 pt-1">
+                  <button onclick="switchMainTab('aula02')" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                    <span>⏩</span> Ir direto para a Aula 02
+                  </button>
+                  <span class="text-xs text-slate-500 self-center">
+                    Progresso do Radar: <strong>${answeredCount}/${DIAGNOSTICO_QUESTIONS.length}</strong> respondidas
+                  </span>
+                </div>
+              </div>
+
+              <!-- Animação SVG de Linha de Produção -->
+              <div class="lg:col-span-5 bg-slate-900 rounded-2xl p-4 text-white border border-slate-800 shadow-inner">
+                <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+                  <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> LINHA ATIVA • TURNO A</span>
+                  <span>OEE: 86,4%</span>
+                </div>
+                <svg viewBox="0 0 320 130" class="w-full h-auto">
+                  <!-- Estrutura das máquinas -->
+                  <rect x="18" y="18" width="68" height="52" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+                  <text x="52" y="40" text-anchor="middle" fill="#38BDF8" font-size="9" font-weight="bold">CORTE</text>
+                  <circle cx="52" cy="54" r="8" fill="none" stroke="#F97316" stroke-width="2" stroke-dasharray="4 2" class="gear-cw"/>
+
+                  <rect x="126" y="18" width="68" height="52" rx="8" fill="#1E293B" stroke="#F97316" stroke-width="2"/>
+                  <text x="160" y="40" text-anchor="middle" fill="#FB923C" font-size="9" font-weight="bold">PROCESSO</text>
+                  <circle cx="160" cy="54" r="8" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 2" class="gear-ccw"/>
+
+                  <rect x="234" y="18" width="68" height="52" rx="8" fill="#1E293B" stroke="#10B981" stroke-width="2"/>
+                  <text x="268" y="40" text-anchor="middle" fill="#34D399" font-size="9" font-weight="bold">QUALIDADE</text>
+                  <path d="M262 54 l4 4 l8 -8" stroke="#34D399" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+                  <!-- Caixas passando na esteira -->
+                  <g class="box-flow-1">
+                    <rect x="20" y="75" width="22" height="16" rx="3" fill="#F97316"/>
+                  </g>
+                  <g class="box-flow-2">
+                    <rect x="20" y="75" width="22" height="16" rx="3" fill="#38BDF8"/>
+                  </g>
+                  <g class="box-flow-3">
+                    <rect x="20" y="75" width="22" height="16" rx="3" fill="#10B981"/>
+                  </g>
+
+                  <!-- Esteira Transportadora -->
+                  <rect x="10" y="93" width="300" height="14" rx="7" fill="#334155" stroke="#475569" stroke-width="1.5"/>
+                  <line x1="16" y1="100" x2="304" y2="100" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8 8" class="conveyor-belt"/>
+                </svg>
+                <p class="text-[11px] text-slate-400 text-center mt-1">Fluxo contínuo: Corte → Transformação → Inspeção</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resultado Consolidado quando terminar as 6 perguntas -->
+          ${allDone ? `
+            <div class="bg-gradient-to-r ${profileColor} text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+              <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div class="space-y-2 max-w-2xl">
+                  <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider">Diagnóstico Concluído • ${correctCount}/6 acertos</span>
+                  <h3 class="text-2xl font-extrabold">${profileTitle}</h3>
+                  <p class="text-sm sm:text-base text-white/90 leading-relaxed">${profileDesc}</p>
+                </div>
+                <div class="flex flex-wrap gap-3 shrink-0">
+                  <button onclick="switchMainTab('aula02')" class="px-5 py-3 rounded-2xl bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 transition shadow">
+                    Começar pela Aula 02 →
+                  </button>
+                  <button onclick="resetDiagnostico()" class="px-4 py-3 rounded-2xl bg-black/20 hover:bg-black/30 text-white text-xs font-semibold transition">
+                    Refazer Radar
+                  </button>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Cards das 6 Perguntas Diagnósticas -->
+          <div class="grid md:grid-cols-2 gap-5">
+            ${DIAGNOSTICO_QUESTIONS.map((item, idx) => {
+              const chosen = state.diagnosticoAnswers[idx];
+              const isAnswered = chosen !== undefined;
+              const isCorrect = isAnswered && chosen === item.correct;
+
+              return `
+                <div class="bg-white rounded-2xl border ${isAnswered ? (isCorrect ? 'border-emerald-300' : 'border-orange-300') : 'border-slate-200'} p-5 shadow-sm flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <span class="text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-lg">Situação #${idx + 1}</span>
+                      ${isAnswered ? `<span class="text-xs font-bold ${isCorrect ? 'text-emerald-600' : 'text-orange-600'}">${isCorrect ? '✅ Na mosca!' : '💡 Ponto de atenção'}</span>` : ''}
+                    </div>
+                    <p class="font-bold text-slate-900 text-sm sm:text-base leading-snug mb-4">${item.q}</p>
+                    <div class="space-y-2">
+                      ${item.options.map((opt, oIdx) => {
+                        let cls = 'border-slate-200 hover:border-sky-400 hover:bg-sky-50/40 text-slate-700';
+                        if (isAnswered) {
+                          if (oIdx === item.correct) cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                          else if (oIdx === chosen) cls = 'border-orange-400 bg-orange-50 text-orange-950';
+                          else cls = 'border-slate-100 text-slate-400';
+                        }
+                        return `
+                          <button onclick="answerDiagnostico(${idx}, ${oIdx})" class="w-full text-left p-3 rounded-xl border-2 text-xs sm:text-sm transition ${cls}">
+                            ${opt}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+
+                  ${isAnswered ? `
+                    <div class="mt-4 p-3.5 rounded-xl bg-slate-900 text-slate-100 text-xs leading-relaxed">
+                      <strong class="text-sky-400">Por quê?</strong> ${item.explanation}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // AULA 02 — REDUÇÃO DE DESPERDÍCIOS E CUSTOS
+    // =========================================================================
+    function selectWaste(idx) {
+      state.selectedWaste = idx;
+      renderCurrentTab();
+    }
+
+    function selectIshikawa(cat) {
+      state.selectedIshikawa = cat;
+      renderCurrentTab();
+    }
+
+    function selectKpi02(kpiKey) {
+      state.selectedKpi = kpiKey;
+      renderCurrentTab();
+    }
+
+    function renderAula02() {
+      const sub = state.subTabs.aula02;
+      const waste = WASTES_DATA[state.selectedWaste];
+      const ishikawa = ISHIKAWA_DATA[state.selectedIshikawa];
+      const activeKpi = KPIS_AULA02_DATA[state.selectedKpi] || KPIS_AULA02_DATA.MTBF_MTTR;
+
+      return `
+        <div class="space-y-6">
+          <!-- Cabeçalho da Aula -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">AULA 02</span>
+                  <span class="text-xs font-semibold text-slate-500">Lean Manufacturing & Gestão de Custos</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Redução de Desperdícios e Custos na Produção</h2>
+                <p class="text-sm text-slate-600 mt-1">Pega essa visão: estudos industriais mostram que até <strong>30% dos custos de uma fábrica</strong> estão escondidos em desperdícios invisíveis no dia a dia!</p>
+              </div>
+            </div>
+
+            <!-- Sub-abas da Aula 02 -->
+            <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-100">
+              <button onclick="switchSubTab('aula02', 'conceitos')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${sub === 'conceitos' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                📚 1. Os 7+1 Desperdícios & Custos
+              </button>
+              <button onclick="switchSubTab('aula02', 'ferramentas')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${sub === 'ferramentas' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                🛠️ 2. Ishikawa (6M), 5S, PDCA e KPIs
+              </button>
+              <button onclick="switchSubTab('aula02', 'simulador')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${sub === 'simulador' ? 'bg-orange-600 text-white shadow' : 'bg-orange-50 text-orange-800 hover:bg-orange-100'}">
+                🎛️ 3. Simulador de Custos e Retrabalho
+              </button>
+              <button onclick="switchSubTab('aula02', 'quiz')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${sub === 'quiz' ? 'bg-sky-600 text-white shadow' : 'bg-sky-50 text-sky-800 hover:bg-sky-100'}">
+                ✅ 4. Quiz Comentado (${Object.keys(state.quizAnswers.aula02).length}/${QUIZ_AULA02.length})
+              </button>
+            </div>
+          </div>
+
+          ${sub === 'conceitos' ? `
+            <!-- Explorador Interativo dos 7 Desperdícios Clássicos + 8º Desperdício -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-lg font-extrabold text-slate-900">Os 7 Desperdícios Clássicos (Toyota) + o 8º Desperdício</h3>
+                  <p class="text-xs sm:text-sm text-slate-600">Clique em cada desperdício abaixo para ver o exemplo prático de fábrica e como eliminar:</p>
+                </div>
+                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 self-start">Taxonomia Lean Revisada</span>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                ${WASTES_DATA.map((w, idx) => `
+                  <button onclick="selectWaste(${idx})" class="p-3 rounded-2xl border-2 text-left transition ${state.selectedWaste === idx ? 'border-orange-500 bg-orange-50 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'}">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-extrabold ${state.selectedWaste === idx ? 'text-orange-600' : 'text-slate-400'}">${w.num}</span>
+                      <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${w.tag.split(' ')[0]}</span>
+                    </div>
+                    <div class="font-bold text-slate-900 text-xs sm:text-sm mt-1">${w.name}</div>
+                    <div class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">${w.short}</div>
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Painel Detalhado do Desperdício Selecionado -->
+              <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 grid md:grid-cols-3 gap-5">
+                <div class="space-y-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-orange-400">${waste.num} Desperdício • ${waste.tag}</span>
+                  <h4 class="text-xl font-extrabold">${waste.name}</h4>
+                  <p class="text-sm text-slate-300 leading-relaxed">${waste.desc}</p>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-1.5">
+                  <div class="text-xs font-bold text-rose-400 uppercase">⚠️ O que acontece na prática:</div>
+                  <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${waste.example}</p>
+                </div>
+                <div class="bg-emerald-950/60 border border-emerald-700/50 rounded-xl p-4 space-y-1.5">
+                  <div class="text-xs font-bold text-emerald-400 uppercase">✅ Como resolver no chão de fábrica:</div>
+                  <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">${waste.solution}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Custos Fixos vs Variáveis + Gráfico Corrigido -->
+            <div class="grid lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <h3 class="text-lg font-extrabold text-slate-900">💰 Estrutura de Custos Industriais</h3>
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-1.5">
+                    <div class="font-extrabold text-sky-900 text-sm">📌 Custos Fixos</div>
+                    <p class="text-xs text-sky-800 leading-relaxed">Existem mesmo se a fábrica produzir zero peças no mês. Ex: Aluguel do galpão, salários administrativos, seguros, depreciação.</p>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-orange-50 border border-orange-200 space-y-1.5">
+                    <div class="font-extrabold text-orange-900 text-sm">📈 Custos Variáveis</div>
+                    <p class="text-xs text-orange-800 leading-relaxed">Sobem ou descem proporcionalmente ao volume fabricado. Ex: Matéria-prima, componentes, embalagem, energia das máquinas.</p>
+                  </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-950 leading-relaxed">
+                  <strong>🚨 O Efeito Bola de Neve do Retrabalho:</strong> Uma peça defeituosa pode custar até <strong>5× mais caro</strong> do que fazê-la certa de primeira, pois soma: <em>matéria-prima perdida + desmontagem + hora-máquina ocupada + reinspeção + atraso na entrega</em>.
+                </div>
+              </div>
+
+              <!-- Gráfico Corrigido (Percentual Típico vs Potencial de Redução em %) -->
+              <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-lg font-extrabold text-slate-900">📊 Onde Estão os Custos e Onde Reduzir (%)</h3>
+                  <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Escala Corrigida em %</span>
+                </div>
+                <div class="space-y-3 text-xs">
+                  ${[
+                    { label: 'Matéria-Prima e Insumos', share: 45, save: 12 },
+                    { label: 'Mão de Obra Direta e Indireta', share: 25, save: 18 },
+                    { label: 'Energia Elétrica e Utilidades', share: 15, save: 22 },
+                    { label: 'Manutenção e Paradas', share: 10, save: 35 },
+                    { label: 'Outros / Logística Interna', share: 5, save: 20 }
+                  ].map(row => `
+                    <div class="space-y-1">
+                      <div class="flex justify-between font-semibold text-slate-700">
+                        <span>${row.label}</span>
+                        <span>Peso: <strong>${row.share}%</strong> | Potencial de Redução: <strong class="text-emerald-600">-${row.save}%</strong></span>
+                      </div>
+                      <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex">
+                        <div class="bg-slate-800 h-full" style="width: ${row.share}%"></div>
+                        <div class="bg-emerald-500 h-full" style="width: ${Math.round(row.share * (row.save / 100))}%"></div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+                <p class="text-[11px] text-slate-500">Barra escura = fatia típica no custo industrial; barra verde = economia potencial atacando desperdícios.</p>
+              </div>
+            </div>
+          ` : ''}
+
+          ${sub === 'ferramentas' ? `
+            <div class="space-y-6">
+              <!-- Diagrama de Ishikawa (6M) Interativo -->
+              <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5">
+                <div>
+                  <h3 class="text-lg font-extrabold text-slate-900">🐟 Diagrama de Ishikawa (Espinha de Peixe — Os 6M)</h3>
+                  <p class="text-sm text-slate-600">Quando surge um problema (ex: <em>"Alto índice de peças riscadas na pintura"</em>), investigamos as causas raiz em 6 frentes. Clique em cada <strong>M</strong>:</p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                  ${Object.keys(ISHIKAWA_DATA).map(m => `
+                    <button onclick="selectIshikawa('${m}')" class="p-3 rounded-2xl border-2 text-center transition ${state.selectedIshikawa === m ? 'border-sky-600 bg-sky-50 font-extrabold text-sky-900' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'}">
+                      <div class="text-xl mb-1">${ISHIKAWA_DATA[m].icon}</div>
+                      <div class="text-xs sm:text-sm">${m}</div>
+                    </button>
+                  `).join('')}
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 grid md:grid-cols-2 gap-4">
+                  <div>
+                    <div class="text-xs font-bold uppercase text-slate-500 mb-2">Possíveis Causas em "${state.selectedIshikawa}":</div>
+                    <ul class="space-y-1.5 text-sm text-slate-800">
+                      ${ishikawa.causes.map(c => `<li class="flex items-start gap-2"><span class="text-rose-500 font-bold">•</span><span>${c}</span></li>`).join('')}
+                    </ul>
+                  </div>
+                  <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col justify-center">
+                    <div class="text-xs font-bold uppercase text-emerald-700 mb-1">🎯 Contramedida Recomendada:</div>
+                    <p class="text-sm font-semibold text-emerald-950">${ishikawa.action}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 5S, PDCA e Checklists -->
+              <div class="grid md:grid-cols-2 gap-5">
+                <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+                  <h4 class="font-extrabold text-slate-900 text-base">🧹 Metodologia 5S</h4>
+                  <p class="text-xs text-slate-600">Base da organização e redução de movimentação no chão de fábrica:</p>
+                  <div class="grid sm:grid-cols-2 gap-2 text-xs">
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong>1. Seiri (Utilização):</strong> Separar o útil do inútil e descartar sobras.</div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong>2. Seiton (Ordenação):</strong> Um lugar identificado para cada ferramenta.</div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong>3. Seiso (Limpeza):</strong> Limpar e inspecionar máquinas todo turno.</div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100"><strong>4. Seiketsu (Padronização):</strong> Criar regras visuais e cores.</div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 sm:col-span-2"><strong>5. Shitsuke (Disciplina):</strong> Manter o hábito auditado diariamente.</div>
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+                  <h4 class="font-extrabold text-slate-900 text-base">🔄 Ciclo PDCA, Checklists & Roteiro 12 Semanas</h4>
+                  <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200"><strong class="text-sky-900">P - Plan (Planejar):</strong> Definir meta e plano de ação.</div>
+                    <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200"><strong class="text-indigo-900">D - Do (Executar):</strong> Treinar equipe e rodar piloto.</div>
+                    <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200"><strong class="text-amber-900">C - Check (Checar):</strong> Medir KPIs antes e depois.</div>
+                    <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><strong class="text-emerald-900">A - Act (Agir):</strong> Padronizar ganho ou corrigir rota.</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-orange-50 border border-orange-200 text-xs text-orange-950">
+                    <strong>📋 Checklists + Implantação em 12 Semanas:</strong> Checklists reduzem até <strong>40% dos erros</strong> operacionais. Roteiro: Diagnóstico (Sem. 1-2) → Planejamento (3-4) → Piloto (5-8) → Expansão (9-10) → Melhoria Contínua (11-12).
+                  </div>
+                </div>
+              </div>
+
+              <!-- SEÇÃO COMPLETA DE KPIs: FÓRMULAS + EXEMPLOS PASSO A PASSO + MTBF & MTTR -->
+              <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                  <div>
+                    <span class="text-xs font-bold uppercase text-sky-600">Medição de Resultados no Chão de Fábrica</span>
+                    <h3 class="text-xl font-extrabold text-slate-900">📈 Guia Completo de KPIs: Fórmulas e Exemplos Calculados</h3>
+                    <p class="text-sm text-slate-600">Clique em qualquer indicador abaixo para ver <strong>o que ele mede</strong>, a <strong>fórmula exata</strong> e um <strong>exemplo numérico resolvido passo a passo</strong>:</p>
+                  </div>
+                  <span class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold self-start">10 Indicadores Essenciais</span>
+                </div>
+
+                <!-- Botões de Seleção de Todos os KPIs da Aula 02 -->
+                <div class="flex flex-wrap gap-2">
+                  ${Object.keys(KPIS_AULA02_DATA).map(k => {
+                    const item = KPIS_AULA02_DATA[k];
+                    const isSel = state.selectedKpi === k;
+                    return `
+                      <button onclick="selectKpi02('${k}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition ${isSel ? 'border-slate-900 bg-slate-900 text-white shadow-sm' : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-400 hover:bg-white'}">
+                        ${item.sigla}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Card Detalhado do KPI Selecionado -->
+                <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 space-y-5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                    <div>
+                      <span class="text-xs font-bold uppercase tracking-wider text-sky-400">${activeKpi.tag}</span>
+                      <h4 class="text-xl font-extrabold mt-0.5">${activeKpi.sigla} — ${activeKpi.nome}</h4>
+                    </div>
+                  </div>
+
+                  <div class="grid lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-5 space-y-4">
+                      <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-1.5">
+                        <div class="text-xs font-bold text-orange-400 uppercase">🎯 O que mede na prática?</div>
+                        <p class="text-sm text-slate-200 leading-relaxed">${activeKpi.oQueMede}</p>
+                      </div>
+
+                      <div class="bg-sky-950/80 border border-sky-700/60 rounded-xl p-4 space-y-1.5">
+                        <div class="text-xs font-bold text-sky-300 uppercase">📐 Fórmula de Cálculo</div>
+                        <p class="font-mono text-xs sm:text-sm text-white font-semibold leading-relaxed">${activeKpi.formula}</p>
+                      </div>
+
+                      <div class="bg-emerald-950/60 border border-emerald-700/50 rounded-xl p-4 space-y-1">
+                        <div class="text-xs font-bold text-emerald-400 uppercase">💡 Dica de Chão de Fábrica</div>
+                        <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">${activeKpi.dicaPratica}</p>
+                      </div>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-slate-800/60 border border-slate-700 rounded-xl p-4 sm:p-5 space-y-3">
+                      <div class="text-xs font-bold text-emerald-400 uppercase">🧮 Exemplo Numérico Resolvido Passo a Passo</div>
+                      <div class="space-y-2.5 text-xs sm:text-sm text-slate-200">
+                        ${activeKpi.exemploPassos.map((step, i) => `
+                          <div class="p-3 rounded-xl ${i === activeKpi.exemploPassos.length - 1 ? 'bg-emerald-900/50 border border-emerald-600/60 text-white font-semibold' : 'bg-slate-900/70 border border-slate-700/70'} leading-relaxed">
+                            ${step}
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Mini-Laboratório Visual: Como MTBF e MTTR se Complementam na Linha do Tempo -->
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <span class="text-xs font-bold uppercase text-orange-600">Laboratório Visual de Confiabilidade</span>
+                      <h4 class="text-base sm:text-lg font-extrabold text-slate-900">⏱️ Como MTBF e MTTR se Complementam na Prática</h4>
+                      <p class="text-xs sm:text-sm text-slate-600">Veja na linha do tempo da máquina como o <strong>MTBF</strong> (máquina produzindo) e o <strong>MTTR</strong> (máquina em reparo) se alternam e determinam a <strong>Disponibilidade (%)</strong>:</p>
+                    </div>
+                  </div>
+
+                  <!-- Diagrama Visual da Linha do Tempo MTBF x MTTR -->
+                  <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                    <div class="text-[11px] font-bold text-slate-500 uppercase">Linha do Tempo do Equipamento no Turno / Mês:</div>
+                    <div class="grid grid-cols-12 gap-1 h-9 rounded-xl overflow-hidden text-[11px] font-extrabold text-white text-center">
+                      <div class="col-span-4 bg-emerald-600 flex items-center justify-center px-1" title="Tempo rodando até falhar">🟢 Operando (MTBF)</div>
+                      <div class="col-span-1 bg-rose-600 flex items-center justify-center px-1" title="Tempo em reparo">🔧 MTTR</div>
+                      <div class="col-span-4 bg-emerald-600 flex items-center justify-center px-1" title="Tempo rodando até falhar">🟢 Operando (MTBF)</div>
+                      <div class="col-span-1 bg-rose-600 flex items-center justify-center px-1" title="Tempo em reparo">🔧 MTTR</div>
+                      <div class="col-span-2 bg-emerald-600 flex items-center justify-center px-1" title="Tempo rodando">🟢 Rodando</div>
+                    </div>
+                    <div class="flex flex-wrap justify-between text-[11px] text-slate-600 pt-1">
+                      <span>🟢 <strong>MTBF:</strong> Tempo médio que a máquina fica produzindo entre uma quebra e outra (quanto <strong>MAIOR</strong>, melhor!).</span>
+                      <span>🔧 <strong>MTTR:</strong> Tempo médio que a manutenção gasta para consertar após a falha (quanto <strong>MENOR</strong>, melhor!).</span>
+                    </div>
+                  </div>
+
+                  <!-- Calculadora Interativa MTBF + MTTR -> Disponibilidade -->
+                  <div class="grid md:grid-cols-12 gap-4 items-center pt-1">
+                    <div class="md:col-span-7 grid sm:grid-cols-3 gap-3 bg-white p-4 rounded-xl border border-slate-200">
+                      <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tempo Rodando (h)</label>
+                        <input type="number" id="calc-mtbf-run" value="192" min="1" max="10000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-900">
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tempo em Reparo (h)</label>
+                        <input type="number" id="calc-mtbf-rep" value="8" min="0.5" max="1000" step="0.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-900">
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nº de Falhas</label>
+                        <input type="number" id="calc-mtbf-fail" value="4" min="1" max="200" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-900">
+                      </div>
+                    </div>
+
+                    <div class="md:col-span-5 grid grid-cols-3 gap-2 text-center">
+                      <div class="p-3 rounded-xl bg-emerald-600 text-white">
+                        <div class="text-[10px] uppercase font-bold text-emerald-100">MTBF</div>
+                        <div id="res-mtbf" class="text-lg sm:text-xl font-extrabold mt-0.5">48,0 h</div>
+                        <div class="text-[10px] text-emerald-100">entre falhas</div>
+                      </div>
+                      <div class="p-3 rounded-xl bg-rose-600 text-white">
+                        <div class="text-[10px] uppercase font-bold text-rose-100">MTTR</div>
+                        <div id="res-mttr" class="text-lg sm:text-xl font-extrabold mt-0.5">2,0 h</div>
+                        <div class="text-[10px] text-rose-100">por reparo</div>
+                      </div>
+                      <div class="p-3 rounded-xl bg-slate-900 text-white">
+                        <div class="text-[10px] uppercase font-bold text-sky-400">Disponib.</div>
+                        <div id="res-disp" class="text-lg sm:text-xl font-extrabold text-sky-300 mt-0.5">96,0%</div>
+                        <div class="text-[10px] text-slate-400">MTBF/(MTBF+MTTR)</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${sub === 'simulador' ? `
+            <!-- Simulador Interativo de Custos, Volume e Retrabalho -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-6">
+              <div>
+                <span class="text-xs font-bold uppercase text-orange-600">Laboratório Prático</span>
+                <h3 class="text-xl font-extrabold text-slate-900">🎛️ Simulador de Custos, Diluição de Fixos e Retrabalho</h3>
+                <p class="text-sm text-slate-600">Mexa nos controles abaixo e veja como o volume de produção, o índice de retrabalho e o tempo de setup afetam o custo real de cada peça!</p>
+              </div>
+
+              <div class="grid lg:grid-cols-12 gap-6">
+                <!-- Controles -->
+                <div class="lg:col-span-5 bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                  <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span>Volume Produzido no Mês</span>
+                      <span id="sim02-vol-val" class="text-sky-700">1.000 peças</span>
+                    </div>
+                    <input type="range" id="sim02-vol" min="200" max="3000" step="100" value="1000" class="w-full">
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span>Custos Fixos da Fábrica (Aluguel, Salários Fixos)</span>
+                      <span id="sim02-fixo-val" class="text-sky-700">R$ 20.000</span>
+                    </div>
+                    <input type="range" id="sim02-fixo" min="10000" max="50000" step="2000" value="20000" class="w-full">
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span>Custo Variável por Peça (Matéria-prima/Energia)</span>
+                      <span id="sim02-var-val" class="text-sky-700">R$ 15,00</span>
+                    </div>
+                    <input type="range" id="sim02-var" min="5" max="50" step="1" value="15" class="w-full">
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span>Índice de Defeitos / Retrabalho (%)</span>
+                      <span id="sim02-ret-val" class="text-rose-600">8%</span>
+                    </div>
+                    <input type="range" id="sim02-ret" min="0" max="30" step="1" value="8" class="w-full">
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span>Tempo Perdido com Setup e Esperas (%)</span>
+                      <span id="sim02-setup-val" class="text-orange-600">10%</span>
+                    </div>
+                    <input type="range" id="sim02-setup" min="0" max="35" step="1" value="10" class="w-full">
+                  </div>
+                </div>
+
+                <!-- Resultados e Diagnóstico Automático -->
+                <div class="lg:col-span-7 space-y-4">
+                  <div class="grid sm:grid-cols-3 gap-3">
+                    <div class="p-4 rounded-2xl bg-slate-900 text-white">
+                      <div class="text-xs text-slate-400">Custo Unitário Real</div>
+                      <div id="sim02-unit-cost" class="text-2xl font-extrabold text-emerald-400 mt-1">R$ 39,20</div>
+                      <div id="sim02-fpy" class="text-[11px] text-slate-400 mt-1">FPY (De 1ª): 92%</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+                      <div class="text-xs text-rose-700 font-semibold">Prejuízo com Retrabalho</div>
+                      <div id="sim02-waste-money" class="text-2xl font-extrabold text-rose-700 mt-1">R$ 4.200</div>
+                      <div class="text-[11px] text-rose-600 mt-1">Dinheiro jogado fora/mês</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                      <div class="text-xs text-amber-800 font-semibold">Horas Paradas (Setup/Espera)</div>
+                      <div id="sim02-lost-hours" class="text-2xl font-extrabold text-amber-700 mt-1">17,6 h/mês</div>
+                      <div class="text-[11px] text-amber-700 mt-1">Base: 176h/mês de turno</div>
+                    </div>
+                  </div>
+
+                  <div id="sim02-explanation" class="p-5 rounded-2xl bg-sky-50 border border-sky-200 text-sm text-slate-800 leading-relaxed">
+                    <!-- Preenchido via JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${sub === 'quiz' ? renderQuizSection('aula02', QUIZ_AULA02, 'Quiz Aula 02: Desperdícios, 6M e Custos', 'Responda e veja na hora o porquê de cada alternativa.') : ''}
+        </div>
+      `;
+    }
+
+    function bindAula02Simulator() {
+      const ids = ['sim02-vol', 'sim02-fixo', 'sim02-var', 'sim02-ret', 'sim02-setup'];
+      if (!document.getElementById('sim02-vol')) return;
+
+      const update = () => {
+        const vol = Number(document.getElementById('sim02-vol').value);
+        const fixo = Number(document.getElementById('sim02-fixo').value);
+        const varUnit = Number(document.getElementById('sim02-var').value);
+        const retPct = Number(document.getElementById('sim02-ret').value);
+        const setupPct = Number(document.getElementById('sim02-setup').value);
+
+        document.getElementById('sim02-vol-val').textContent = `${vol.toLocaleString('pt-BR')} peças`;
+        document.getElementById('sim02-fixo-val').textContent = `R$ ${fixo.toLocaleString('pt-BR')}`;
+        document.getElementById('sim02-var-val').textContent = `R$ ${varUnit.toFixed(2).replace('.', ',')}`;
+        document.getElementById('sim02-ret-val').textContent = `${retPct}%`;
+        document.getElementById('sim02-setup-val').textContent = `${setupPct}%`;
+
+        const fixedPerUnit = fixo / vol;
+        const defectiveUnits = Math.round(vol * (retPct / 100));
+        // Custo do retrabalho considera fator multiplicador de 3,5x o custo variável unitário (insumo + hora perdida + reinspeção)
+        const reworkCost = defectiveUnits * varUnit * 3.5;
+        const realUnitCost = fixedPerUnit + varUnit + (reworkCost / vol);
+        const fpy = 100 - retPct;
+        const lostHours = (176 * (setupPct / 100)).toFixed(1);
+
+        document.getElementById('sim02-unit-cost').textContent = `R$ ${realUnitCost.toFixed(2).replace('.', ',')}`;
+        document.getElementById('sim02-fpy').textContent = `FPY (De 1ª): ${fpy}%`;
+        document.getElementById('sim02-waste-money').textContent = `R$ ${Math.round(reworkCost).toLocaleString('pt-BR')}`;
+        document.getElementById('sim02-lost-hours').textContent = `${lostHours.replace('.', ',')} h/mês`;
+
+        let diagnosis = '';
+        if (retPct === 0 && setupPct <= 5) {
+          diagnosis = `🏆 <strong>Fábrica Enxuta (Lean)!</strong> Com 0% de retrabalho (FPY = 100%) e setup enxuto (${setupPct}%), você diluiu o custo fixo em R$ ${fixedPerUnit.toFixed(2).replace('.', ',')}/peça e eliminou o desperdício de refazer trabalho.`;
+        } else if (retPct >= 15) {
+          diagnosis = `🚨 <strong>Alerta Vermelho de Retrabalho!</strong> Com ${retPct}% de defeitos, <strong>${defectiveUnits} peças</strong> precisaram ser refeitas no mês. Isso queimou <strong>R$ ${Math.round(reworkCost).toLocaleString('pt-BR')}</strong> em material, reinspeção e capacidade perdida. Ação urgente: aplicar Ishikawa (6M) e Poka-Yoke!`;
+        } else {
+          diagnosis = `💡 <strong>Análise do Cenário:</strong> O custo fixo está diluído em <strong>R$ ${fixedPerUnit.toFixed(2).replace('.', ',')}/peça</strong>. Porém, ${retPct}% de retrabalho (${defectiveUnits} peças) está custando <strong>R$ ${Math.round(reworkCost).toLocaleString('pt-BR')}/mês</strong>, e ${setupPct}% de setup consome <strong>${lostHours} horas</strong> produtivas. Experimente aumentar o volume ou baixar o retrabalho para ver o custo unitário despencar!`;
+        }
+        document.getElementById('sim02-explanation').innerHTML = diagnosis;
+      };
+
+      ids.forEach(id => document.getElementById(id).addEventListener('input', update));
+      update();
+    }
+
+    function bindMtbfMttrCalculator() {
+      const runEl = document.getElementById('calc-mtbf-run');
+      const repEl = document.getElementById('calc-mtbf-rep');
+      const failEl = document.getElementById('calc-mtbf-fail');
+      if (!runEl || !repEl || !failEl) return;
+
+      const calc = () => {
+        const run = Math.max(0.1, Number(runEl.value) || 0);
+        const rep = Math.max(0, Number(repEl.value) || 0);
+        const fails = Math.max(1, Number(failEl.value) || 1);
+
+        const mtbf = run / fails;
+        const mttr = rep / fails;
+        const disp = (mtbf / (mtbf + mttr)) * 100;
+
+        document.getElementById('res-mtbf').textContent = `${mtbf.toFixed(1).replace('.', ',')} h`;
+        document.getElementById('res-mttr').textContent = `${mttr.toFixed(1).replace('.', ',')} h`;
+        document.getElementById('res-disp').textContent = `${disp.toFixed(1).replace('.', ',')}%`;
+      };
+
+      [runEl, repEl, failEl].forEach(el => el.addEventListener('input', calc));
+      calc();
+    }
+
+    // =========================================================================
+    // AULA 03 — PROCESSOS DE PRODUÇÃO INDUSTRIAL
+    // =========================================================================
+    function selectDoc(docKey) {
+      state.selectedDoc = docKey;
+      renderCurrentTab();
+    }
+
+    function renderAula03() {
+      const sub = state.subTabs.aula03;
+      const doc = DOCS_DATA[state.selectedDoc];
+
+      return `
+        <div class="space-y-6">
+          <!-- Cabeçalho -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-extrabold">AULA 03</span>
+              <span class="text-xs font-semibold text-slate-500">Transformação, Fluxo e Documentação Fabril</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Processos de Produção Industrial</h2>
+            <p class="text-sm text-slate-600 mt-1">Como a fábrica transforma matéria-prima bruta em produto de alto valor usando sequência lógica, tecnologia e documentos de controle.</p>
+
+            <!-- Sub-abas -->
+            <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-100">
+              <button onclick="switchSubTab('aula03', 'conceitos')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${sub === 'conceitos' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                🏭 1. Etapas, Exemplos Reais & Documentos
+              </button>
+              <button onclick="switchSubTab('aula03', 'simulador')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${sub === 'simulador' ? 'bg-orange-600 text-white shadow' : 'bg-orange-50 text-orange-800 hover:bg-orange-100'}">
+                🧮 2. Simulador MadeInBrasil (Cálculo Corrigido)
+              </button>
+              <button onclick="switchSubTab('aula03', 'quiz')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${sub === 'quiz' ? 'bg-sky-600 text-white shadow' : 'bg-sky-50 text-sky-800 hover:bg-sky-100'}">
+                ✅ 3. Caso Têxtil & Quiz (${Object.keys(state.quizAnswers.aula03).length}/${QUIZ_AULA03.length})
+              </button>
+            </div>
+          </div>
+
+          ${sub === 'conceitos' ? `
+            <!-- As 5 Etapas do Processo Produtivo -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5">
+              <h3 class="text-lg font-extrabold text-slate-900">🔄 As 5 Etapas do Processo Produtivo</h3>
+              <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                ${[
+                  { n: '1', t: 'Planejamento', d: 'Definir o que produzir, quanto, prazos e recursos necessários.', c: 'border-sky-300 bg-sky-50' },
+                  { n: '2', t: 'Aquisição', d: 'Comprar e receber matérias-primas e componentes no almoxarifado.', c: 'border-indigo-300 bg-indigo-50' },
+                  { n: '3', t: 'Processamento', d: 'Transformar insumos (corte, dobra, solda, montagem, envase).', c: 'border-orange-300 bg-orange-50' },
+                  { n: '4', t: 'Qualidade', d: 'Inspecionar medidas, testes e garantir conformidade com normas.', c: 'border-emerald-300 bg-emerald-50' },
+                  { n: '5', t: 'Expedição', d: 'Embalar, armazenar produto acabado e despachar ao cliente.', c: 'border-slate-300 bg-slate-100' }
+                ].map(st => `
+                  <div class="p-4 rounded-2xl border-2 ${st.c} space-y-1.5">
+                    <span class="w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">${st.n}</span>
+                    <h4 class="font-extrabold text-slate-900 text-sm">${st.t}</h4>
+                    <p class="text-xs text-slate-700 leading-relaxed">${st.d}</p>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Casos Reais da Indústria Brasileira -->
+              <div class="grid md:grid-cols-2 gap-5 pt-2">
+                <div class="bg-slate-900 text-white rounded-2xl p-5 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-sky-400 uppercase">Caso Real Automotivo</span>
+                    <span class="text-xs bg-slate-800 px-2.5 py-1 rounded-full">18h por veículo</span>
+                  </div>
+                  <h4 class="text-lg font-extrabold">🚗 Volkswagen (São Bernardo do Campo - SP)</h4>
+                  <ul class="text-xs sm:text-sm text-slate-300 space-y-1.5">
+                    <li>• <strong>Estamparia:</strong> Prensas de até 2.500 toneladas moldam chapas de aço.</li>
+                    <li>• <strong>Soldagem:</strong> Braços robóticos aplicam +4.000 pontos de solda.</li>
+                    <li>• <strong>Pintura:</strong> 6 etapas anticorrosivas e cura em estufa a 180°C.</li>
+                    <li>• <strong>Montagem Final:</strong> Motor, chicotes, painel e testes finais em 18h.</li>
+                  </ul>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                  <span class="text-xs font-bold text-orange-600 uppercase">Outros Setores de Referência</span>
+                  <h4 class="text-lg font-extrabold text-slate-900">🇧🇷 Gigantes da Indústria Nacional</h4>
+                  <div class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+                    <div class="p-3 rounded-xl bg-white border border-slate-200">
+                      <strong>✈️ Embraer (Aeronáutica):</strong> Montagem de alta precisão com +130.000 componentes rastreados por avião.
+                    </div>
+                    <div class="p-3 rounded-xl bg-white border border-slate-200">
+                      <strong>🛢️ Petrobras (Petroquímica):</strong> Processamento contínuo de refino e monitoramento de ativos críticos.
+                    </div>
+                    <div class="p-3 rounded-xl bg-white border border-slate-200">
+                      <strong>🥤 Ambev (Bebidas):</strong> Linhas automatizadas de altíssima velocidade para envase e rotulagem.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Visualizador Interativo de Documentos Administrativos da Produção -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900">📂 Documentos Administrativos do Chão de Fábrica</h3>
+                <p class="text-sm text-slate-600">Sem documento, a fábrica vira bagunça! Clique nos botões abaixo para abrir um modelo real de cada documento:</p>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                ${Object.keys(DOCS_DATA).map(k => `
+                  <button onclick="selectDoc('${k}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition ${state.selectedDoc === k ? 'border-sky-600 bg-sky-600 text-white' : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300'}">
+                    ${DOCS_DATA[k].title}
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                  <div>
+                    <span class="text-xs font-mono font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">${doc.code}</span>
+                    <h4 class="text-lg font-extrabold text-slate-900 mt-1">${doc.title}</h4>
+                  </div>
+                  <span class="text-xs font-semibold text-slate-600 bg-white px-3 py-1.5 rounded-xl border border-slate-200">${doc.who}</span>
+                </div>
+                <p class="text-sm text-slate-700"><strong>Para que serve:</strong> ${doc.purpose}</p>
+                <div class="bg-white rounded-xl p-4 border border-slate-200 font-mono text-xs text-slate-800 space-y-1.5">
+                  <div class="text-[11px] font-bold text-slate-400 uppercase mb-1">Exemplo Preenchido no Sistema:</div>
+                  ${doc.sample.map(line => `<div>▸ ${line}</div>`).join('')}
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${sub === 'simulador' ? `
+            <!-- Simulador Corrigido do Desafio 1 da Aula 03 (MadeInBrasil Ltda) -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-6">
+              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-950">
+                <strong>✅ Nota Técnica Corrigida:</strong> No slide original da Aula 03 havia uma inconsistência entre <em>3,5 mesas/operador/dia</em> e <em>22,85 min/mesa</em> em 8h (480 min). Aqui ajustamos para o cálculo real de engenharia: com <strong>10 operadores</strong> trabalhando <strong>8h/dia (4.800 min-homem/dia)</strong>, se cada mesa consome <strong>137 min-homem totais</strong> (ou 22,85 min por etapa balanceada em 6 postos), a equipe produz exatamente <strong>35 mesas/dia</strong>! Teste abaixo como cumprir o pedido de <strong>500 mesas</strong>:
+              </div>
+
+              <div class="grid lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                  <h4 class="font-extrabold text-slate-900 text-base">⚙️ Parâmetros da MadeInBrasil Ltda</h4>
+
+                  <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span>Prazo do Pedido (Dias Úteis)</span>
+                      <span id="sim03-dias-val" class="text-sky-700">12 dias úteis</span>
+                    </div>
+                    <input type="range" id="sim03-dias" min="10" max="18" step="1" value="12" class="w-full">
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span>Número de Operadores na Linha</span>
+                      <span id="sim03-ops-val" class="text-sky-700">10 operadores</span>
+                    </div>
+                    <input type="range" id="sim03-ops" min="8" max="16" step="1" value="10" class="w-full">
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span>Horas Extras por Dia (por operador)</span>
+                      <span id="sim03-he-val" class="text-orange-600">0 h/dia</span>
+                    </div>
+                    <input type="range" id="sim03-he" min="0" max="2" step="0.5" value="0" class="w-full">
+                  </div>
+
+                  <div class="p-3 rounded-xl bg-white border border-slate-200 text-xs space-y-1">
+                    <div class="font-bold text-slate-800">📋 BOM para 500 Mesas (Requisição RM):</div>
+                    <div>• <strong>500</strong> Chapas MDP 25mm</div>
+                    <div>• <strong>2.000</strong> Pés metálicos (4/mesa)</div>
+                    <div>• <strong>1.000</strong> Gavetas (2/mesa)</div>
+                    <div>• <strong>500</strong> Kits de ferragens</div>
+                  </div>
+                </div>
+
+                <div class="lg:col-span-7 space-y-4">
+                  <div class="grid sm:grid-cols-3 gap-3">
+                    <div class="p-4 rounded-2xl bg-slate-900 text-white">
+                      <div class="text-xs text-slate-400">Capacidade Diária</div>
+                      <div id="sim03-cap-dia" class="text-2xl font-extrabold text-sky-400 mt-1">35 mesas/dia</div>
+                      <div class="text-[11px] text-slate-400 mt-1">Meta: 500 mesas</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200">
+                      <div class="text-xs text-slate-600 font-semibold">Total Entregue no Prazo</div>
+                      <div id="sim03-total-entregue" class="text-2xl font-extrabold text-slate-900 mt-1">420 mesas</div>
+                      <div id="sim03-status-badge" class="text-[11px] font-bold text-rose-600 mt-1">Faltam 80 mesas!</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                      <div class="text-xs text-emerald-800 font-semibold">Custo Total do Lote</div>
+                      <div id="sim03-custo" class="text-2xl font-extrabold text-emerald-700 mt-1">R$ 75.000</div>
+                      <div class="text-[11px] text-emerald-700 mt-1">Base: R$ 150,00/mesa</div>
+                    </div>
+                  </div>
+
+                  <div id="sim03-explanation" class="p-5 rounded-2xl bg-sky-50 border border-sky-200 text-sm text-slate-800 leading-relaxed">
+                    <!-- Dinâmico -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${sub === 'quiz' ? `
+            <div class="space-y-6">
+              <!-- Estudo de Caso 2: Têxtil FioDourado -->
+              <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-3">
+                <span class="text-xs font-bold uppercase text-orange-600">Estudo de Caso Resolvido • Controle de Qualidade</span>
+                <h3 class="text-lg font-extrabold text-slate-900">👕 Caso Indústria Têxtil FioDourado (1.000 camisetas/dia)</h3>
+                <p class="text-sm text-slate-600">Durante a inspeção final de um lote diário de 1.000 camisetas, <strong>50 peças</strong> apresentaram falha de costura lateral. Como a fábrica resolve corretamente sem perder rastreabilidade?</p>
+                <div class="grid sm:grid-cols-3 gap-3 pt-2 text-xs">
+                  <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950">
+                    <strong>1. Abertura de RNC:</strong> As 50 camisetas são isoladas na área de quarentena para não misturar com as 950 aprovadas.
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950">
+                    <strong>2. Ordem de Retrabalho:</strong> Ajusta-se a tensão da máquina de costura e emite-se ordem específica para refazer a costura das 50 peças.
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+                    <strong>3. Ficha de Controle:</strong> Após 100% de reinspeção aprovada, atualiza-se o FPY inicial (95%) e libera o lote completo para expedição.
+                  </div>
+                </div>
+              </div>
+
+              ${renderQuizSection('aula03', QUIZ_AULA03, 'Quiz Aula 03: Processos e Documentos Industriais', 'Teste seus conhecimentos sobre etapas fabris, BOM, OP, Roteiro e RNC.')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function bindAula03Simulator() {
+      const ids = ['sim03-dias', 'sim03-ops', 'sim03-he'];
+      if (!document.getElementById('sim03-dias')) return;
+
+      const update = () => {
+        const dias = Number(document.getElementById('sim03-dias').value);
+        const ops = Number(document.getElementById('sim03-ops').value);
+        const he = Number(document.getElementById('sim03-he').value);
+
+        document.getElementById('sim03-dias-val').textContent = `${dias} dias úteis`;
+        document.getElementById('sim03-ops-val').textContent = `${ops} operadores`;
+        document.getElementById('sim03-he-val').textContent = `${he} h/dia`;
+
+        // Base: 10 ops em 8h = 35 mesas/dia (3,5 mesas por op em 8h = 0,4375 mesa/hora-op)
+        const horasDia = 8 + he;
+        const capDia = Math.floor(ops * horasDia * 0.4375);
+        const totalProduzido = capDia * dias;
+        const saldo = totalProduzido - 500;
+        // Custo base R$ 75.000 + adicional de hora extra (R$ 35/hora-op com encargo 50%)
+        const custoExtra = he * ops * dias * 35;
+        const custoTotal = 75000 + custoExtra;
+
+        document.getElementById('sim03-cap-dia').textContent = `${capDia} mesas/dia`;
+        document.getElementById('sim03-total-entregue').textContent = `${totalProduzido} mesas`;
+        document.getElementById('sim03-custo').textContent = `R$ ${Math.round(custoTotal).toLocaleString('pt-BR')}`;
+
+        const badge = document.getElementById('sim03-status-badge');
+        const exp = document.getElementById('sim03-explanation');
+
+        if (saldo >= 0) {
+          badge.className = 'text-[11px] font-bold text-emerald-600 mt-1';
+          badge.textContent = `✅ Pedido atendido! (Folga de +${saldo} mesas)`;
+          exp.innerHTML = `🎯 <strong>Entrega Garantida no Prazo!</strong> Com <strong>${ops} operadores</strong> fazendo <strong>${horasDia}h/dia</strong> durante <strong>${dias} dias úteis</strong>, a fábrica produz <strong>${capDia} mesas/dia</strong> (total de ${totalProduzido} mesas). ${he > 0 ? `As horas extras adicionaram R$ ${Math.round(custoExtra).toLocaleString('pt-BR')} ao custo, mas evitaram multa por atraso.` : 'Sem precisar pagar hora extra!'}`;
+        } else {
+          badge.className = 'text-[11px] font-bold text-rose-600 mt-1';
+          badge.textContent = `⚠️ Faltam ${Math.abs(saldo)} mesas!`;
+          exp.innerHTML = `🚨 <strong>Gargalo de Prazo!</strong> Em <strong>${dias} dias úteis</strong>, a capacidade de <strong>${capDia} mesas/dia</strong> entrega apenas ${totalProduzido} mesas — faltando <strong>${Math.abs(saldo)} mesas</strong> para fechar a OP de 500 unidades. Experimente aumentar o prazo para 15 dias úteis, adicionar hora extra ou realocar +2 operadores!`;
+        }
+      };
+
+      ids.forEach(id => document.getElementById(id).addEventListener('input', update));
+      update();
+    }
+
+    // =========================================================================
+    // AULA 04 — PLANEJAMENTO, PROGRAMAÇÃO E CONTROLE DA PRODUÇÃO (PPCP)
+    // =========================================================================
+    function moveKanban(cardId, direction) {
+      const cols = ['todo', 'doing', 'done'];
+      const card = state.kanbanCards.find(c => c.id === cardId);
+      if (!card) return;
+      const idx = cols.indexOf(card.col);
+      const nextIdx = idx + direction;
+      if (nextIdx >= 0 && nextIdx < cols.length) {
+        if (cols[nextIdx] === 'doing') {
+          const doingCount = state.kanbanCards.filter(c => c.col === 'doing').length;
+          if (doingCount >= 2) {
+            showToast('Limite WIP atingido (máx. 2 cartões em execução)! Finalize um antes de puxar outro.', '🛑');
+            return;
+          }
+        }
+        card.col = cols[nextIdx];
+        renderCurrentTab();
+      }
+    }
+
+    function renderAula04() {
+      const sub = state.subTabs.aula04;
+
+      return `
+        <div class="space-y-6">
+          <!-- Cabeçalho -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-extrabold">AULA 04</span>
+              <span class="text-xs font-semibold text-slate-500">Cérebro da Fábrica • MRP, JIT, OPT e Kanban</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Planejamento, Programação e Controle da Produção (PPCP)</h2>
+            <p class="text-sm text-slate-600 mt-1">O PPCP garante que a fábrica produza o item certo, na quantidade certa, no prazo combinado e sem estourar estoques ou atrasar entregas.</p>
+
+            <!-- Sub-abas -->
+            <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-100">
+              <button onclick="switchSubTab('aula04', 'conceitos')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${sub === 'conceitos' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                📊 1. Níveis, MRP, JIT, OPT e Kanban Interativo
+              </button>
+              <button onclick="switchSubTab('aula04', 'simulador')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${sub === 'simulador' ? 'bg-orange-600 text-white shadow' : 'bg-orange-50 text-orange-800 hover:bg-orange-100'}">
+                ⚡ 2. Simulador Móveis Paraná (Gargalo + Demanda)
+              </button>
+              <button onclick="switchSubTab('aula04', 'quiz')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${sub === 'quiz' ? 'bg-sky-600 text-white shadow' : 'bg-sky-50 text-sky-800 hover:bg-sky-100'}">
+                ✅ 3. Quiz Comentado (${Object.keys(state.quizAnswers.aula04).length}/${QUIZ_AULA04.length})
+              </button>
+            </div>
+          </div>
+
+          ${sub === 'conceitos' ? `
+            <!-- 3 Níveis de Planejamento + Caso Ambev -->
+            <div class="grid lg:grid-cols-3 gap-4">
+              <div class="bg-slate-900 text-white rounded-2xl p-5 space-y-2">
+                <span class="text-xs font-bold text-sky-400 uppercase">1. Nível Estratégico (1 a 5 anos)</span>
+                <h3 class="text-lg font-extrabold">🔭 Visão de Longo Prazo</h3>
+                <p class="text-xs sm:text-sm text-slate-300">Decisões da alta direção: construir nova fábrica, lançar linhas de carros elétricos (ex: Volkswagen), ampliar capacidade instalada.</p>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-2 shadow-sm">
+                <span class="text-xs font-bold text-indigo-600 uppercase">2. Nível Tático (3 a 18 meses)</span>
+                <h3 class="text-lg font-extrabold text-slate-900">📅 Plano Agregado (S&OP)</h3>
+                <p class="text-xs sm:text-sm text-slate-600">Equilibra demanda sazonal e capacidade. <strong>Caso Ambev:</strong> para +40% de demanda no verão, antecipa estoque, abre 3 turnos e contrata 500 temporários (98% atendimento).</p>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-2 shadow-sm">
+                <span class="text-xs font-bold text-orange-600 uppercase">3. Nível Operacional (Dias / Semanas)</span>
+                <h3 class="text-lg font-extrabold text-slate-900">⚙️ Programação no Chão de Fábrica</h3>
+                <p class="text-xs sm:text-sm text-slate-600">Emissão de Ordens de Produção (OP), sequenciamento por máquina, controle de turnos e apontamento diário.</p>
+              </div>
+            </div>
+
+            <!-- Comparativo MRP x JIT x OPT -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <h3 class="text-lg font-extrabold text-slate-900">🧠 As 3 Grandes Metodologias de Programação</h3>
+              <div class="grid md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+                  <div class="font-extrabold text-sky-950">💻 MRP (Material Requirements Planning)</div>
+                  <p class="text-xs text-sky-900 leading-relaxed">Sistema empurrado baseado na explosão da BOM, saldos de estoque e lead times.</p>
+                  <div class="text-xs bg-white p-2.5 rounded-xl border border-sky-200 text-slate-700">
+                    <strong>Exemplo Embraer:</strong> Coordena +130.000 peças do jato E190 para chegarem na data exata da montagem.
+                  </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+                  <div class="font-extrabold text-emerald-950">⏱️ JIT (Just-in-Time)</div>
+                  <p class="text-xs text-emerald-900 leading-relaxed">Produção puxada pela demanda real, lotes pequenos, zero defeito e estoque mínimo.</p>
+                  <div class="text-xs bg-white p-2.5 rounded-xl border border-emerald-200 text-slate-700">
+                    <strong>Exemplo Toyota Sorocaba:</strong> Entregas a cada 4h e estoque médio de apenas 2 dias (redução de 75%).
+                  </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-orange-50 border border-orange-200 space-y-2">
+                  <div class="font-extrabold text-orange-950">🚧 OPT (Teoria das Restrições)</div>
+                  <p class="text-xs text-orange-900 leading-relaxed">Foca no recurso <strong>GARGALO</strong>: 1) Identificar, 2) Explorar 100%, 3) Subordinar os demais setores a ele.</p>
+                  <div class="text-xs bg-white p-2.5 rounded-xl border border-orange-200 text-slate-700">
+                    <strong>Exemplo Petrobras:</strong> Otimizar a torre de destilação (gargalo) elevou a produção da refinaria em +12%.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quadro Kanban Industrial Interativo (Corrigido sem "TODO" duplicado!) -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-lg font-extrabold text-slate-900">🗂️ Quadro Kanban de Chão de Fábrica (Teste na Prática!)</h3>
+                  <p class="text-xs sm:text-sm text-slate-600">No Kanban industrial, limitamos o trabalho em andamento (<strong>Limite WIP = 2</strong> na coluna "Em Produção") para evitar gargalos. Mova os cartões usando as setas:</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-bold self-start">Limite WIP: Máx. 2 em Produção</span>
+              </div>
+
+              <div class="grid md:grid-cols-3 gap-4">
+                ${[
+                  { key: 'todo', title: '📋 A Produzir (Fila Puxada)', bg: 'bg-slate-100', border: 'border-slate-200' },
+                  { key: 'doing', title: '⚙️ Em Produção (Limite WIP: 2)', bg: 'bg-sky-50', border: 'border-sky-200' },
+                  { key: 'done', title: '✅ Concluído / Liberado', bg: 'bg-emerald-50', border: 'border-emerald-200' }
+                ].map(col => {
+                  const cards = state.kanbanCards.filter(c => c.col === col.key);
+                  return `
+                    <div class="${col.bg} border ${col.border} rounded-2xl p-4 space-y-3 min-h-[210px]">
+                      <div class="flex items-center justify-between">
+                        <h4 class="font-extrabold text-xs sm:text-sm text-slate-800">${col.title}</h4>
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-white text-slate-700">${cards.length}</span>
+                      </div>
+                      <div class="space-y-2.5">
+                        ${cards.map(c => `
+                          <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                            <div class="flex items-center justify-between">
+                              <span class="text-[11px] font-mono font-bold text-sky-700">${c.id} • ${c.badge}</span>
+                              <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${c.setor}</span>
+                            </div>
+                            <div class="font-bold text-xs sm:text-sm text-slate-900">${c.title}</div>
+                            <div class="flex justify-between pt-1">
+                              <button onclick="moveKanban('${c.id}', -1)" ${col.key === 'todo' ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 disabled:opacity-30">← Voltar</button>
+                              <button onclick="moveKanban('${c.id}', 1)" ${col.key === 'done' ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-30">Avançar →</button>
+                            </div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${sub === 'simulador' ? `
+            <!-- Simulador Desafio 2 da Aula 04: Indústria de Móveis Paraná -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-6">
+              <div>
+                <span class="text-xs font-bold uppercase text-orange-600">Estudo de Caso Interativo • OPT & Kanban</span>
+                <h3 class="text-xl font-extrabold text-slate-900">⚡ Simulador Indústria de Móveis Paraná</h3>
+                <p class="text-sm text-slate-600">Capacidades da fábrica: <strong>Corte = 150 pç/dia</strong> | <strong>Montagem = 100 pç/dia (Gargalo!)</strong> | <strong>Acabamento = 120 pç/dia</strong>. A demanda varia entre 80 e 140 peças/dia. Simule como responder:</p>
+              </div>
+
+              <div class="grid lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                  <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span>Demanda do Cliente Hoje</span>
+                      <span id="sim04-dem-val" class="text-sky-700">130 peças/dia</span>
+                    </div>
+                    <input type="range" id="sim04-dem" min="80" max="140" step="10" value="130" class="w-full">
+                  </div>
+
+                  <div class="space-y-2.5 pt-2">
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer">
+                      <input type="checkbox" id="sim04-opt-he" class="mt-1">
+                      <div class="text-xs">
+                        <strong class="text-slate-900">Ativar Hora Extra / Turno Estendido na Montagem (+25 pç/dia)</strong>
+                        <p class="text-slate-500">Eleva o gargalo da Montagem de 100 para 125 peças/dia.</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer">
+                      <input type="checkbox" id="sim04-opt-buffer" class="mt-1">
+                      <div class="text-xs">
+                        <strong class="text-slate-900">Usar Estoque Pulmão (Buffer) de Dias Calmos (+20 pç/dia)</strong>
+                        <p class="text-slate-500">Nos dias de demanda 80, a Montagem antecipa 20 peças prontas para cobrir picos.</p>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer">
+                      <input type="checkbox" id="sim04-opt-kanban" checked class="mt-1">
+                      <div class="text-xs">
+                        <strong class="text-slate-900">Subordinar Corte ao Kanban da Montagem (OPT)</strong>
+                        <p class="text-slate-500">Impede o Corte (150/dia) de empurrar pilha gigante de peças na frente da Montagem.</p>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="lg:col-span-7 space-y-4">
+                  <!-- Barras Visuais dos 3 Setores -->
+                  <div class="bg-slate-900 text-white p-5 rounded-2xl space-y-4">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-slate-400">Fluxo Produtivo da Linha</span>
+                      <span id="sim04-entrega-badge" class="px-2.5 py-1 rounded-full font-bold bg-rose-500/20 text-rose-300">Entregando 100 / 130 pç</span>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                      <div>
+                        <div class="flex justify-between mb-1"><span>1. Corte (Cap. 150/dia)</span><span id="sim04-corte-txt">Produzindo: 100/dia</span></div>
+                        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden"><div id="sim04-corte-bar" class="h-full bg-sky-400 transition-all" style="width: 66%"></div></div>
+                      </div>
+                      <div>
+                        <div class="flex justify-between mb-1"><span>2. Montagem (GARGALO • Base 100/dia)</span><span id="sim04-mont-txt" class="text-orange-400 font-bold">Cap. Atual: 100/dia</span></div>
+                        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden"><div id="sim04-mont-bar" class="h-full bg-orange-500 transition-all" style="width: 66%"></div></div>
+                      </div>
+                      <div>
+                        <div class="flex justify-between mb-1"><span>3. Acabamento (Cap. 120/dia)</span><span id="sim04-acab-txt">Recebendo: 100/dia</span></div>
+                        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden"><div id="sim04-acab-bar" class="h-full bg-emerald-400 transition-all" style="width: 66%"></div></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="sim04-explanation" class="p-5 rounded-2xl bg-sky-50 border border-sky-200 text-sm text-slate-800 leading-relaxed">
+                    <!-- Dinâmico -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${sub === 'quiz' ? renderQuizSection('aula04', QUIZ_AULA04, 'Quiz Aula 04: PPCP, MRP, JIT, OPT e Kanban', 'Responda e confira a justificativa técnica de cada questão.') : ''}
+        </div>
+      `;
+    }
+
+    function bindAula04Simulator() {
+      const ids = ['sim04-dem', 'sim04-opt-he', 'sim04-opt-buffer', 'sim04-opt-kanban'];
+      if (!document.getElementById('sim04-dem')) return;
+
+      const update = () => {
+        const dem = Number(document.getElementById('sim04-dem').value);
+        const useHE = document.getElementById('sim04-opt-he').checked;
+        const useBuffer = document.getElementById('sim04-opt-buffer').checked;
+        const useKanban = document.getElementById('sim04-opt-kanban').checked;
+
+        document.getElementById('sim04-dem-val').textContent = `${dem} peças/dia`;
+
+        const montCap = 100 + (useHE ? 25 : 0);
+        const maxDelivery = Math.min(120, montCap) + (useBuffer ? 20 : 0);
+        const delivered = Math.min(dem, maxDelivery);
+        const wipExcess = useKanban ? 0 : Math.max(0, 150 - montCap);
+
+        document.getElementById('sim04-mont-txt').textContent = `Cap. Montagem: ${montCap}/dia ${useBuffer ? '+ 20 Buffer' : ''}`;
+        document.getElementById('sim04-mont-bar').style.width = `${Math.min(100, (montCap / 150) * 100)}%`;
+
+        const corteProd = useKanban ? Math.min(150, montCap) : 150;
+        document.getElementById('sim04-corte-txt').textContent = useKanban ? `Puxado pelo Kanban: ${corteProd}/dia` : `Empurrando máximo: 150/dia (+${wipExcess} fila!)`;
+        document.getElementById('sim04-corte-bar').style.width = `${(corteProd / 150) * 100}%`;
+
+        document.getElementById('sim04-acab-txt').textContent = `Entregando: ${delivered}/dia (Cap. 120)`;
+        document.getElementById('sim04-acab-bar').style.width = `${Math.min(100, (delivered / 150) * 100)}%`;
+
+        const badge = document.getElementById('sim04-entrega-badge');
+        const exp = document.getElementById('sim04-explanation');
+
+        if (delivered >= dem) {
+          badge.className = 'px-2.5 py-1 rounded-full font-bold bg-emerald-500/20 text-emerald-300';
+          badge.textContent = `✅ Demanda Atendida (${delivered}/${dem} pç)`;
+          exp.innerHTML = `🎯 <strong>Equilíbrio Perfeito (OPT + Kanban)!</strong> A demanda de <strong>${dem} peças/dia</strong> foi 100% atendida. ${!useKanban ? '⚠️ Atenção: como você desmarcou o Kanban no Corte, o Corte está gerando <strong>' + wipExcess + ' peças de pilha parada</strong> na frente da Montagem!' : 'Com o Corte subordinado via Kanban, não há acúmulo de estoque intermediário (WIP).'}`;
+        } else {
+          badge.className = 'px-2.5 py-1 rounded-full font-bold bg-rose-500/20 text-rose-300';
+          badge.textContent = `⚠️ Déficit de ${dem - delivered} peças/dia`;
+          exp.innerHTML = `🚨 <strong>Gargalo na Montagem!</strong> Para uma demanda de <strong>${dem} peças/dia</strong>, a linha está entregando apenas <strong>${delivered} peças</strong> (faltam ${dem - delivered}). Ative a <strong>Hora Extra na Montagem</strong> e/ou o <strong>Estoque Pulmão (Buffer)</strong> para absorver o pico sem atrasar pedidos!`;
+        }
+      };
+
+      ids.forEach(id => document.getElementById(id).addEventListener('change', update));
+      document.getElementById('sim04-dem').addEventListener('input', update);
+      update();
+    }
+
+    // =========================================================================
+    // AULA 05 — PROCESSOS DE PRODUÇÃO E MANUTENÇÃO
+    // =========================================================================
+    function selectMaintType(type) {
+      state.selectedMaintenanceType = type;
+      renderCurrentTab();
+    }
+
+    function renderAula05() {
+      const sub = state.subTabs.aula05;
+      const maint = MAINTENANCE_TYPES[state.selectedMaintenanceType];
+
+      return `
+        <div class="space-y-6">
+          <!-- Cabeçalho -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-orange-100 text-orange-800 text-xs font-extrabold">AULA 05</span>
+              <span class="text-xs font-semibold text-slate-500">Tipos de Produção, Manutenção, OEE e Indústria 4.0</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Processos de Produção e Manutenção Industrial</h2>
+            <p class="text-sm text-slate-600 mt-1">Não adianta planejar bem se as máquinas quebram! Veja como integrar produção, manutenção inteligente, qualidade e tecnologias 4.0.</p>
+
+            <!-- Sub-abas -->
+            <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-100">
+              <button onclick="switchSubTab('aula05', 'conceitos')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${sub === 'conceitos' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                🔧 1. Tipos de Produção, Manutenção & Indústria 4.0
+              </button>
+              <button onclick="switchSubTab('aula05', 'simulador')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${sub === 'simulador' ? 'bg-orange-600 text-white shadow' : 'bg-orange-50 text-orange-800 hover:bg-orange-100'}">
+                🏭 2. Simulador Fábrica de Móveis + OEE (Corrigido)
+              </button>
+              <button onclick="switchSubTab('aula05', 'quiz')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${sub === 'quiz' ? 'bg-sky-600 text-white shadow' : 'bg-sky-50 text-sky-800 hover:bg-sky-100'}">
+                ✅ 3. Quiz Comentado (${Object.keys(state.quizAnswers.aula05).length}/${QUIZ_AULA05.length})
+              </button>
+            </div>
+          </div>
+
+          ${sub === 'conceitos' ? `
+            <!-- 4 Tipos de Processos Produtivos -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <h3 class="text-lg font-extrabold text-slate-900">🏗️ Os 4 Tipos de Processos Produtivos</h3>
+              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                  <div class="font-extrabold text-slate-900 text-sm">1. Produção Contínua</div>
+                  <p class="text-xs text-slate-600">Operação 24/7 ininterrupta, altíssimo volume e baixa variedade. Ex: Refinarias, siderúrgicas, cimento.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                  <div class="font-extrabold text-slate-900 text-sm">2. Produção em Lotes</div>
+                  <p class="text-xs text-slate-600">Quantidade definida por vez, exigindo setup entre lotes. Ex: Farmacêutica, alimentícia, confecção.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                  <div class="font-extrabold text-slate-900 text-sm">3. Produção Unitária</div>
+                  <p class="text-xs text-slate-600">Produtos exclusivos sob encomenda de alta complexidade. Ex: Navios, satélites, turbinas sob medida.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-1.5">
+                  <div class="font-extrabold text-sky-950 text-sm">4. Em Série / Linha Montagem</div>
+                  <p class="text-xs text-sky-900">Fluxo cadenciado (Takt Time). Ex: Volkswagen Anchieta (240 mil veículos/ano, OEE ~85%).</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Explorador de Manutenção Industrial + Plano Compressor -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900">🛠️ Os 4 Pilares da Manutenção Industrial</h3>
+                <p class="text-sm text-slate-600">Clique em cada estratégia de manutenção para comparar vantagens, riscos e exemplos reais:</p>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                ${Object.keys(MAINTENANCE_TYPES).map(k => `
+                  <button onclick="selectMaintType('${k}')" class="p-3 rounded-2xl border-2 text-left transition ${state.selectedMaintenanceType === k ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300'}">
+                    <div class="text-[10px] uppercase font-bold ${state.selectedMaintenanceType === k ? 'text-sky-400' : 'text-slate-500'}">${MAINTENANCE_TYPES[k].badge}</div>
+                    <div class="font-extrabold text-xs sm:text-sm mt-0.5">${MAINTENANCE_TYPES[k].title}</div>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 grid md:grid-cols-3 gap-4 text-xs sm:text-sm">
+                <div class="space-y-1.5">
+                  <div class="font-extrabold text-slate-900">Como Funciona</div>
+                  <p class="text-slate-700 leading-relaxed">${maint.summary}</p>
+                </div>
+                <div class="space-y-2">
+                  <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+                    <strong>✅ Vantagem:</strong> ${maint.pros}
+                  </div>
+                  <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-950">
+                    <strong>⚠️ Atenção:</strong> ${maint.cons}
+                  </div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-900 text-white space-y-1.5">
+                  <div class="text-xs font-bold text-orange-400 uppercase">🏭 Aplicação na Prática</div>
+                  <p class="text-slate-200 leading-relaxed">${maint.example}</p>
+                </div>
+              </div>
+
+              <!-- Plano de Manutenção (Compressor) + Sistemas MES/ERP/CMMS + Tecnologias 4.0 -->
+              <div class="grid md:grid-cols-2 gap-5 pt-2">
+                <div class="p-5 rounded-2xl bg-sky-50 border border-sky-200 space-y-2.5">
+                  <h4 class="font-extrabold text-sky-950 text-base">📋 Plano de Manutenção (Ex: Compressor de Ar) & CMMS</h4>
+                  <ul class="text-xs text-sky-950 space-y-1.5">
+                    <li>• <strong>Diária:</strong> Drenar condensado, checar pressão e ruídos anormais.</li>
+                    <li>• <strong>Semanal:</strong> Limpar filtros de ar e verificar tensão das correias.</li>
+                    <li>• <strong>A cada 500h:</strong> Troca de óleo lubrificante e filtro separador.</li>
+                    <li>• <strong>Mensal (Preditiva):</strong> Análise de vibração e termografia do motor.</li>
+                    <li>• <strong>Softwares CMMS/EAM:</strong> SAP PM, IBM Maximo e EngeMOB (4 passos: Cadastro → Planos → Treinamento → Integração).</li>
+                  </ul>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-slate-900 text-white space-y-2.5">
+                  <h4 class="font-extrabold text-sky-400 text-base">🤖 Sistemas Integrados & Indústria 4.0</h4>
+                  <ul class="text-xs text-slate-200 space-y-1.5">
+                    <li>• <strong>ERP vs. MES:</strong> ERP gerencia compras, financeiro e estoque macro; MES monitora máquinas e OEE em tempo real no chão de fábrica.</li>
+                    <li>• <strong>Qualidade & Metrologia:</strong> CEP (Controle Estatístico), ISO 9001 (QMS), CMM (Máquina de Medição por Coordenadas), rugosímetro e durômetro.</li>
+                    <li>• <strong>IoT & IA:</strong> Sensores conectados preveem falhas antes da parada.</li>
+                    <li>• <strong>Cobots & Gêmeos Digitais:</strong> Robôs colaborativos seguros ao lado do operador e réplicas virtuais para simular melhorias sem parar a linha.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${sub === 'simulador' ? `
+            <!-- Simulador Desafio 1 da Aula 05 (Corrigido: Pintura 60 E Montagem 70 vs Demanda 80!) -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-6">
+              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs sm:text-sm text-emerald-950">
+                <strong>✅ Correção do Estudo de Caso (Aula 05):</strong> A fábrica precisa entregar <strong>80 móveis/dia</strong>. As capacidades atuais são: <strong>Corte = 100/dia</strong>, <strong>Pintura = 60/dia</strong> e <strong>Montagem = 70/dia</strong>. No slide original, a resolução citava a Pintura (60) e o gabarito citava a Montagem (70) separadamente. Na realidade, como a demanda é 80/dia, <strong>ambas são gargalos</strong>! Teste abaixo o que acontece quando você resolve só uma vs. as duas:
+              </div>
+
+              <div class="grid lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                  <h4 class="font-extrabold text-slate-900 text-base">🔧 Ações de Engenharia e Manutenção</h4>
+
+                  <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer">
+                    <input type="checkbox" id="sim05-fix-pintura" class="mt-1">
+                    <div class="text-xs">
+                      <strong class="text-slate-900">1. Otimizar Pintura (+30 móveis/dia → 90/dia)</strong>
+                      <p class="text-slate-500">Setup rápido na troca de cores + 2ª pistola eletrostática.</p>
+                    </div>
+                  </label>
+
+                  <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer">
+                    <input type="checkbox" id="sim05-fix-montagem" class="mt-1">
+                    <div class="text-xs">
+                      <strong class="text-slate-900">2. Balancear Montagem (+15 móveis/dia → 85/dia)</strong>
+                      <p class="text-slate-500">Parafusadeiras pneumáticas + redistribuição de 1 operador do Corte.</p>
+                    </div>
+                  </label>
+
+                  <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer">
+                    <input type="checkbox" id="sim05-preditiva" class="mt-1">
+                    <div class="text-xs">
+                      <strong class="text-slate-900">3. Ativar Manutenção Preditiva + CEP (OEE Classe Mundial)</strong>
+                      <p class="text-slate-500">Eleva Disponibilidade para 96%, Performance para 94% e Qualidade para 96%.</p>
+                    </div>
+                  </label>
+                </div>
+
+                <div class="lg:col-span-7 space-y-4">
+                  <div class="grid sm:grid-cols-3 gap-3">
+                    <div class="p-4 rounded-2xl bg-slate-900 text-white">
+                      <div class="text-xs text-slate-400">Saída Real da Fábrica</div>
+                      <div id="sim05-output" class="text-2xl font-extrabold text-orange-400 mt-1">60 móveis/dia</div>
+                      <div class="text-[11px] text-slate-400 mt-1">Meta: 80 móveis/dia</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200">
+                      <div class="text-xs text-slate-600 font-semibold">Gargalo Atual</div>
+                      <div id="sim05-bottleneck" class="text-lg font-extrabold text-rose-600 mt-1">Pintura (60/dia)</div>
+                      <div id="sim05-gap" class="text-[11px] text-slate-600 mt-1">Déficit: -20 móveis/dia</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
+                      <div class="text-xs text-sky-800 font-semibold">Indicador OEE</div>
+                      <div id="sim05-oee" class="text-2xl font-extrabold text-sky-700 mt-1">68,4%</div>
+                      <div id="sim05-oee-tag" class="text-[11px] text-amber-700 mt-1">Abaixo da meta (85%)</div>
+                    </div>
+                  </div>
+
+                  <div id="sim05-explanation" class="p-5 rounded-2xl bg-sky-50 border border-sky-200 text-sm text-slate-800 leading-relaxed">
+                    <!-- Dinâmico -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${sub === 'quiz' ? renderQuizSection('aula05', QUIZ_AULA05, 'Quiz Aula 05: Processos, Manutenção, OEE e Indústria 4.0', 'Responda e confira a explicação detalhada para cada alternativa.') : ''}
+        </div>
+      `;
+    }
+
+    function bindAula05Simulator() {
+      const ids = ['sim05-fix-pintura', 'sim05-fix-montagem', 'sim05-preditiva'];
+      if (!document.getElementById('sim05-fix-pintura')) return;
+
+      const update = () => {
+        const fixPint = document.getElementById('sim05-fix-pintura').checked;
+        const fixMont = document.getElementById('sim05-fix-montagem').checked;
+        const pred = document.getElementById('sim05-preditiva').checked;
+
+        const capCorte = 100;
+        const capPintura = fixPint ? 90 : 60;
+        const capMontagem = fixMont ? 85 : 70;
+
+        const realOut = Math.min(capCorte, capPintura, capMontagem);
+        const oee = pred ? (0.96 * 0.94 * 0.96 * 100).toFixed(1) : (0.82 * 0.88 * 0.948 * 100).toFixed(1);
+
+        document.getElementById('sim05-output').textContent = `${realOut} móveis/dia`;
+        document.getElementById('sim05-oee').textContent = `${oee.replace('.', ',')}%`;
+        document.getElementById('sim05-oee-tag').textContent = Number(oee) >= 85 ? '🏆 Classe Mundial (≥ 85%)' : '⚠️ Abaixo da meta (85%)';
+
+        const bEl = document.getElementById('sim05-bottleneck');
+        const gEl = document.getElementById('sim05-gap');
+        const exp = document.getElementById('sim05-explanation');
+
+        if (!fixPint && !fixMont) {
+          bEl.className = 'text-lg font-extrabold text-rose-600 mt-1';
+          bEl.textContent = 'Pintura (60/dia)';
+          gEl.textContent = 'Déficit: -20 móveis/dia';
+          exp.innerHTML = `🚨 <strong>Gargalo Primário na Pintura:</strong> Como a Pintura só faz 60 móveis/dia, a fábrica inteira fica travada em 60/dia (faltando 20 para a meta de 80). Experimente marcar a opção 1 (Otimizar Pintura) e veja o que acontece logo em seguida!`;
+        } else if (fixPint && !fixMont) {
+          bEl.className = 'text-lg font-extrabold text-orange-600 mt-1';
+          bEl.textContent = 'Montagem (70/dia)';
+          gEl.textContent = 'Déficit: -10 móveis/dia';
+          exp.innerHTML = `💡 <strong>Viu o que aconteceu?!</strong> Você resolveu a Pintura (subiu para 90/dia), mas agora a saída da fábrica parou em <strong>70 móveis/dia</strong> porque a <strong>Montagem (70/dia)</strong> virou o novo gargalo! Isso comprova por que era preciso agir nos dois setores para atingir 80 móveis/dia.`;
+        } else if (!fixPint && fixMont) {
+          bEl.className = 'text-lg font-extrabold text-rose-600 mt-1';
+          bEl.textContent = 'Pintura (60/dia)';
+          gEl.textContent = 'Déficit: -20 móveis/dia';
+          exp.innerHTML = `⚠️ <strong>Teoria das Restrições (OPT) na prática:</strong> Melhorar a Montagem (85/dia) enquanto a Pintura continua em 60/dia não aumenta a entrega final — continuam saindo apenas <strong>60 móveis/dia</strong> porque a Pintura está antes dela!`;
+        } else {
+          bEl.className = 'text-lg font-extrabold text-emerald-600 mt-1';
+          bEl.textContent = 'Nenhum (< 80/dia)';
+          gEl.textContent = `Folga de +${realOut - 80} móveis/dia`;
+          exp.innerHTML = `🏆 <strong>Meta Batida com Folga!</strong> Com Corte (100), Pintura (90) e Montagem (85), o menor gargalo agora é <strong>85 móveis/dia</strong> — superando a demanda de 80 móveis/dia! ${pred ? 'E com a Manutenção Preditiva + CEP ativados, o OEE saltou para <strong>' + oee.replace('.', ',') + '%</strong> (padrão Classe Mundial!).' : 'Ative também a Manutenção Preditiva para elevar o OEE acima de 85%!'}`;
+        }
+      };
+
+      ids.forEach(id => document.getElementById(id).addEventListener('change', update));
+      update();
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO
+    // =========================================================================
+    window.onload = function () {
+      renderCurrentTab();
+    };
+  </script>
+</body>
+</html>
